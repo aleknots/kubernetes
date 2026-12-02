@@ -1,0 +1,19 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: sre-portfolio
+  title: SRE Portfolio Web
+  description: Website responsivo em HTML5/CSS3 apresentando projetos de SRE, DevOps e Arquitetura de Nuvem.
+  tags:
+    - web
+    - frontend
+    - portfolio
+    - kubernetes
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    kubernetes.io/shadow-service-names: sre-portfolio
+spec:
+  type: website
+  lifecycle: production
+  owner: group:sre-team
+  system: sre-platform

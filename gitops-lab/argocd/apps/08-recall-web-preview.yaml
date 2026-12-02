@@ -1,0 +1,32 @@
+# Ambiente PREVIEW no estilo corporativo:
+#   - acompanha a BRANCH "preview" (não a main)        -> "Synced to preview (abc1234)"
+#   - SEM auto sync: alguém clica em SYNC             -> "Auto sync is not enabled"
+#   - quem muda o Git é o CI ("Bamboo")               -> "Author: Bamboo ... Updated by Bamboo deployment"
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: recall-web-preview
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+    # Sem auto sync, esta app fica "Missing/OutOfSync" até o primeiro SYNC manual.
+    # Esta anotação evita que isso deixe a aplicação raiz (gitops-lab-root) com saúde ruim.
+    argocd.argoproj.io/ignore-healthcheck: "true"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: preview # <- BRANCH do ambiente
+    path: gitops-lab/charts/recall-web
+    helm:
+      valueFiles:
+        - values-preview.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: recall-web-preview
+  syncPolicy:
+    # Sem "automated:" = sync MANUAL. Também é isso que libera o botão de Rollback no Argo CD.
+    syncOptions:
+      - CreateNamespace=true

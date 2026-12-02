@@ -1,0 +1,60 @@
+# Valores enxutos do Helm chart argo/argo-cd para rodar no WSL2 junto com
+# Bitbucket, Bamboo, SonarQube e Sonatype Nexus.
+global:
+  domain: argocd.localhost
+
+configs:
+  params:
+    # Traefik encerra HTTP em http://argocd.localhost:8090 e repassa sem TLS no lab.
+    server.insecure: true
+  cm:
+    # Polling rápido para feedback ágil durante a simulação da esteira.
+    timeout.reconciliation: 30s
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 75m
+      memory: 192Mi
+    limits:
+      memory: 512Mi
+
+server:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hostname: argocd.localhost
+
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+
+applicationSet:
+  enabled: false
+
+redis:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi

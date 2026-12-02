@@ -1,0 +1,14 @@
+# Valores de PRD: mais réplicas, outra cor e cabeçalhos de segurança ligados.
+replicaCount: 2
+
+app:
+  environment: PRD
+  message: "Helm"
+  color: "#2e7d32" # verde
+
+ingress:
+  host: helm-prd.localhost # http://helm-prd.localhost:8080
+
+securityHeaders:
+  enabled: true
+  corsAllowOrigins: [] # exercício do módulo 06: libere http://helm-dev.localhost:8080 aqui

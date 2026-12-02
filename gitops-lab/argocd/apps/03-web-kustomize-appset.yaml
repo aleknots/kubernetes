@@ -1,0 +1,45 @@
+# APPLICATIONSET — um GERADOR de Applications.
+#
+# O gerador "git directories" olha o Git e cria UMA Application para CADA pasta
+# que existir em gitops-lab/kustomize/web-app/overlays/*:
+#
+#   overlays/dev  ->  Application web-kustomize-dev  (namespace web-kustomize-dev)
+#   overlays/prd  ->  Application web-kustomize-prd  (namespace web-kustomize-prd)
+#
+# Quer um ambiente de homologação? Copie overlays/dev para overlays/hml,
+# ajuste o host, faça commit e push. A Application web-kustomize-hml aparece
+# sozinha. Ninguém escreveu um YAML de Application para ela.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: web-kustomize
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+        revision: main
+        directories:
+          - path: gitops-lab/kustomize/web-app/overlays/*
+  template: # "molde" de cada Application gerada
+    metadata:
+      name: "web-kustomize-{{ .path.basename }}" # basename = nome da pasta (dev, prd...)
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: gitops-lab
+      source:
+        repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+        targetRevision: main
+        path: "{{ .path.path }}" # caminho completo da pasta encontrada
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "web-kustomize-{{ .path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app-dev
+  namespace: argocd
+spec:
+  project: cicd-lab
+  source:
+    # ⚠️ ALTERE AQUI caso use outro projeto/slug no Bitbucket
+    repoURL: http://bitbucket:7990/scm/demo/demo-app.git
+    targetRevision: main
+    path: gitops/demo-app/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-app-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,23 @@
+# OVERLAY PRD: herda a base, sobe réplicas, troca cor/host e
+# adiciona um recurso que só existe em PRD (o Middleware de cabeçalhos).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - middleware-headers.yaml # recurso extra, só em PRD
+replicas: # atalho do Kustomize para mudar réplicas sem escrever patch
+  - name: web-app
+    count: 2
+patches:
+  - path: patch-deployment.yaml
+  - target:
+      kind: Ingress
+      name: web-app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: kust-prd.localhost
+      - op: add
+        path: /metadata/annotations
+        value:
+          traefik.ingress.kubernetes.io/router.middlewares: web-kustomize-prd-web-app-headers@kubernetescrd

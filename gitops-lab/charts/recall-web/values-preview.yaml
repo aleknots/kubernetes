@@ -1,0 +1,15 @@
+# Ambiente PREVIEW. Este arquivo vive na branch "preview" e é atualizado pelo CI.
+image:
+  tag: ainda-sem-build # o bamboo-simulado.sh troca para preview-<número do build>
+
+app:
+  environment: PREVIEW
+  color: "#6a1b9a"
+  message: "Preview: cada build do CI chega aqui primeiro"
+
+vault:
+  role: recall-web-preview
+  path: secret/data/recall-web/preview
+
+ingress:
+  host: recall-preview.localhost # http://recall-preview.localhost:8080

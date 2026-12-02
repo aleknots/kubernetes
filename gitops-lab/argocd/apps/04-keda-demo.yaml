@@ -1,0 +1,33 @@
+# Exemplo de KEDA: um "worker" que só existe em horário comercial.
+# Onda 1 = só sincroniza depois que a onda -1 (KEDA) estiver saudável,
+# porque o recurso ScaledObject só existe depois que as CRDs do KEDA são instaladas.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keda-demo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: main
+    path: gitops-lab/keda-demo # pasta com um kustomization.yaml simples
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: keda-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry: # se falhar (ex.: CRD ainda não existe), tenta de novo com espera crescente
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

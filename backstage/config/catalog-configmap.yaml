@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-catalog
+  namespace: backstage
+data:
+  catalog-info.yaml: |
+    apiVersion: backstage.io/v1alpha1
+    kind: System
+    metadata:
+      name: sre-platform
+      title: SRE & Cloud Infrastructure Platform
+      description: Plataforma consolidada de infraestrutura de TI, e-mail corporativo, API Gateways e portfólio de engenharia SRE.
+    spec:
+      owner: group:sre-team
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: sre-team
+      title: SRE & Infrastructure Team
+      description: Time responsável pela governança de nuvem, confiabilidade de sistemas (SRE) e automação de infraestrutura.
+    spec:
+      type: team
+      profile:
+        displayName: SRE Engineering Team
+        email: contato@seu-dominio.com.br
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Component
+    metadata:
+      name: backstage-developer-portal
+      title: Backstage Internal Developer Portal
+      description: Portal de Desenvolvedor interno (IDP) baseado no Backstage para governança de catálogo de software e serviços SRE.
+      tags:
+        - backstage
+        - idp
+        - developer-portal
+        - kubernetes
+        - postgresql
+      annotations:
+        backstage.io/techdocs-ref: dir:.
+    spec:
+      type: service
+      lifecycle: production
+      owner: group:sre-team
+      system: sre-platform

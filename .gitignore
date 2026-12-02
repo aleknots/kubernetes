@@ -1,0 +1,33 @@
+# kind / kubectl
+.kind-kubeconfig
+kubeconfig
+*.kubeconfig
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+
+# Cursor / local agent scratch
+.superpowers/
+/docs/
+
+# Docker / build leftovers
+*.tar
+*.img
+.env
+.env.*
+!.env.example
+
+# Segredos locais (valores reais): NUNCA vão para o Git.
+# Padrão do repo: o arquivo versionado tem placeholders; a cópia com valores reais
+# usa o sufixo .local (ex.: backstage/secrets/backstage-secrets.local.yaml).
+*.local.yaml
+*.local.yml
+*.pem
+*.key

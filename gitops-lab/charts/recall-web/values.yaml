@@ -1,0 +1,38 @@
+# Valores padrão. Os arquivos values-preview.yaml e values-prod.yaml sobrescrevem.
+
+image:
+  repository: registry.localhost:5001/recall-web # registry interno (k3d)
+  # A TAG É ESCRITA PELO CI ("Bamboo"), nunca à mão: scripts/bamboo-simulado.sh
+  tag: ainda-sem-build
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# Quantos ReplicaSets antigos o Kubernetes guarda (cada deploy cria um novo).
+# São eles que aparecem como "rs rev:16, rev:17..." no Argo CD e permitem rollback.
+revisionHistoryLimit: 10
+
+app:
+  environment: lab
+  color: "#455a64"
+  message: "recall-web: imagem gerada pelo Bamboo simulado"
+
+# Cofre de segredos (Vault no lab; AWS Secrets Manager no cliente)
+vault:
+  role: recall-web-lab # role do Vault ligada a esta ServiceAccount + namespace
+  path: secret/data/recall-web/lab # caminho dos segredos no Vault (KV v2 usa "data/")
+
+# Sidecar: segundo container no mesmo pod (por isso o pod aparece como 2/2).
+# Este observa o arquivo de senha montado pelo CSI Driver e avisa quando ele muda (rotação).
+sidecar:
+  enabled: true
+  image: busybox:1.37
+
+ingress:
+  enabled: true
+  className: traefik
+  host: recall.localhost
+
+resources:
+  requests: { cpu: 10m, memory: 16Mi }
+  limits: { memory: 64Mi }

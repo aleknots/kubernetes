@@ -1,0 +1,33 @@
+# Variante PostgreSQL: conecta no banco do módulo 11 (namespace bancos).
+# http://app-postgres.localhost:8080
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: apps-teste
+namePrefix: postgres-
+resources:
+  - ../../base
+labels:
+  - pairs: { variante: postgres }
+    includeSelectors: true
+configMapGenerator:
+  - name: app-config
+    behavior: merge
+    literals:
+      - APP_NOME=app-postgres
+      - BANCO=postgres
+      - DB_HOST=postgres.bancos.svc.cluster.local   # nome do Service, nunca o IP do pod
+      - DB_PORTA=5432
+      - DB_NOME=loja
+# Secret gerado pelo Kustomize. O nome ganha um sufixo (hash do conteúdo): mudou a senha,
+# muda o nome, o Deployment é atualizado e os pods reiniciam sozinhos. Senha de LAB.
+secretGenerator:
+  - name: app-db
+    literals:
+      - DB_USUARIO=app
+      - DB_SENHA=Lab-Postgres-123
+patches:
+  - target: { kind: Ingress }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: app-postgres.localhost

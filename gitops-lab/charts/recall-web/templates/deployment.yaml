@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "recall-web.name" . }}
+  labels:
+    {{- include "recall-web.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "recall-web.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "recall-web.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "recall-web.name" . }}
+      containers:
+        # Container 1: a aplicação (imagem gerada pelo CI)
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: AMBIENTE
+              value: {{ .Values.app.environment | quote }}
+            - name: COR_FUNDO
+              value: {{ .Values.app.color | quote }}
+            - name: MENSAGEM
+              value: {{ .Values.app.message | quote }}
+            # Senha vinda do Secret sincronizado pelo CSI Driver.
+            # Variável de ambiente só é lida quando o container INICIA: numa rotação,
+            # ela só muda depois de reiniciar o pod (o ARQUIVO montado muda sozinho).
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "recall-web.name" . }}-secrets
+                  key: DB_PASSWORD
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 5
+          volumeMounts:
+            - name: segredos
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+        {{- if .Values.sidecar.enabled }}
+        # Container 2: sidecar. Divide o pod (rede e volumes) com a aplicação.
+        # Exemplos reais de sidecar: agente de log, proxy de service mesh, exportador de métricas.
+        - name: observador-de-segredo
+          image: {{ .Values.sidecar.image }}
+          command:
+            - sh
+            - -c
+            - |
+              ANTERIOR=""
+              while true; do
+                ATUAL="$(md5sum /mnt/secrets-store/db-password | cut -c1-8)"
+                if [ "$ATUAL" != "$ANTERIOR" ]; then
+                  echo "$(date -Iseconds) db-password (hash) = $ATUAL"
+                  ANTERIOR="$ATUAL"
+                fi
+                sleep 10
+              done
+          volumeMounts:
+            - name: segredos
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          resources:
+            requests: { cpu: 5m, memory: 8Mi }
+            limits: { memory: 16Mi }
+        {{- end }}
+      volumes:
+        # Volume CSI: o Secrets Store CSI Driver busca os segredos no cofre e monta como arquivos.
+        - name: segredos
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "recall-web.name" . }}-vault

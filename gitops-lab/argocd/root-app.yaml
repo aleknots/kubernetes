@@ -1,0 +1,35 @@
+# APP OF APPS — a aplicação "raiz".
+#
+# Ela não implanta nenhum pod. O que ela implanta são OUTRAS Applications:
+# cada arquivo YAML dentro de argocd/apps/ vira uma Application no Argo CD.
+#
+#   gitops-lab-root
+#     ├── keda                     (Helm chart de terceiros)        onda -1
+#     ├── web-helm-dev             (nosso Helm chart, values-dev)   onda 0
+#     ├── web-helm-prd             (nosso Helm chart, values-prd)   onda 0
+#     ├── web-kustomize (AppSet)   -> web-kustomize-dev / -prd      onda 0
+#     └── keda-demo                (precisa do KEDA instalado)      onda 1
+#
+# Para adicionar uma aplicação nova: crie um YAML em argocd/apps/, faça commit
+# e push. Nada de kubectl. Esse arquivo aqui só é aplicado uma vez (bootstrap).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-lab-root
+  namespace: argocd
+  finalizers:
+    # Ao apagar a raiz, o Argo CD apaga em cascata tudo o que ela criou.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: main # branch acompanhada
+    path: gitops-lab/argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd # as Applications filhas moram no namespace do Argo CD
+  syncPolicy:
+    automated:
+      prune: true # arquivo apagado do Git => Application apagada do cluster
+      selfHeal: true # alguém mudou na mão => o Argo CD desfaz

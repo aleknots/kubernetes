@@ -1,0 +1,94 @@
+name: Implantação do Backstage SRE Portal no Kubernetes
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backstage/**'
+      - '.github/workflows/deploy-backstage.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Implantação do Backstage no Cluster OCI
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+      BASTION_HOST: ${{ secrets.BASTION_HOST }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+    steps:
+      - name: Baixar Código do Repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar o kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: 'latest'
+
+      - name: Configurar Kubeconfig e Ponte SSH via Bastion Host
+        run: |
+          mkdir -p ~/.kube ~/.ssh
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+          # Redireciona a URL do cluster para o túnel local 127.0.0.1:6443
+          sed -i 's|https://10.0.2.11:6443|https://127.0.0.1:6443|g' ~/.kube/config
+
+          if [ -n "${{ secrets.BASTION_HOST }}" ] && [ -n "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
+            echo "Conectando ponte SSH via Bastion Host OCI..."
+            echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+            chmod 600 ~/.ssh/id_rsa
+            ssh-keyscan -H ${{ secrets.BASTION_HOST }} >> ~/.ssh/known_hosts
+            ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -f -N -L 6443:10.0.2.11:6443 opc@${{ secrets.BASTION_HOST }}
+          fi
+
+      - name: Injetar Credenciais e Tokens no Backstage (Se Configuradas)
+        run: |
+          if [ -n "${{ secrets.BACKSTAGE_GITHUB_TOKEN }}" ]; then
+            echo "Injetando GITHUB_TOKEN no backstage-secrets.yaml..."
+            B64_TOKEN=$(echo -n "${{ secrets.BACKSTAGE_GITHUB_TOKEN }}" | base64 -w 0)
+            sed -i "s|VG9rZW5Ub2tlblRva2VuVG9rZW5NYWxrb3ZpY2hUb2tlbg==|${B64_TOKEN}|g" backstage/secrets/backstage-secrets.yaml
+          fi
+          if [ -n "${{ secrets.BACKSTAGE_AUTH_GITHUB_CLIENT_ID }}" ]; then
+            echo "Injetando AUTH_GITHUB_CLIENT_ID..."
+            B64_ID=$(echo -n "${{ secrets.BACKSTAGE_AUTH_GITHUB_CLIENT_ID }}" | base64 -w 0)
+            sed -i "s|U0VVX0NMSUVOVF9JRA==|${B64_ID}|g" backstage/secrets/backstage-secrets.yaml
+          fi
+          if [ -n "${{ secrets.BACKSTAGE_AUTH_GITHUB_CLIENT_SECRET }}" ]; then
+            echo "Injetando AUTH_GITHUB_CLIENT_SECRET..."
+            B64_SECRET=$(echo -n "${{ secrets.BACKSTAGE_AUTH_GITHUB_CLIENT_SECRET }}" | base64 -w 0)
+            sed -i "s|U0VVX0NMSUVOVF9TRUNSRVQ=|${B64_SECRET}|g" backstage/secrets/backstage-secrets.yaml
+          fi
+          if [ -n "${{ secrets.POSTGRES_USER }}" ]; then
+            echo "Injetando POSTGRES_USER..."
+            B64_USER=$(echo -n "${{ secrets.POSTGRES_USER }}" | base64 -w 0)
+            sed -i "s|YmFja3N0YWdl|${B64_USER}|g" backstage/secrets/postgres-secrets.yaml
+          fi
+          if [ -n "${{ secrets.POSTGRES_PASSWORD }}" ]; then
+            echo "Injetando POSTGRES_PASSWORD..."
+            B64_PASS=$(echo -n "${{ secrets.POSTGRES_PASSWORD }}" | base64 -w 0)
+            sed -i "s|aHVudGVyMg==|${B64_PASS}|g" backstage/secrets/postgres-secrets.yaml
+          fi
+
+      - name: Aplicar Manifestos do Backstage e PostgreSQL no Kubernetes
+        run: |
+          kubectl apply -f backstage/namespace.yaml --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/secrets/backstage-secrets.yaml --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/secrets/postgres-secrets.yaml --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/config/ --insecure-skip-tls-verify=true
+          kubectl delete pv postgres-storage --ignore-not-found=true --insecure-skip-tls-verify=true
+          kubectl delete pvc postgres-storage-claim -n backstage --ignore-not-found=true --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/postgres/deployment.yaml --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/postgres/service.yaml --insecure-skip-tls-verify=true
+          kubectl apply -f backstage/backstage/ --insecure-skip-tls-verify=true
+          kubectl rollout restart deployment/postgres -n backstage --insecure-skip-tls-verify=true
+          kubectl rollout restart deployment/backstage -n backstage --insecure-skip-tls-verify=true
+
+
+
+      - name: Validar Prontidão dos Pods
+        run: |
+          kubectl rollout status deployment/postgres -n backstage --timeout=300s --insecure-skip-tls-verify=true
+          kubectl rollout status deployment/backstage -n backstage --timeout=600s --insecure-skip-tls-verify=true

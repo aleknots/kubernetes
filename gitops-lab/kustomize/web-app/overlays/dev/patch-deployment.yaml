@@ -1,0 +1,16 @@
+# Só o que muda em DEV. O Kustomize encontra o container pelo "name: web"
+# e substitui as variáveis de ambiente com o mesmo "name".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          env:
+            - name: PODINFO_UI_MESSAGE
+              value: "[DEV] Kustomize — mude esta frase, faça commit e push!"
+            - name: PODINFO_UI_COLOR
+              value: "#6a1b9a" # roxo

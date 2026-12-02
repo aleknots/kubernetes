@@ -1,0 +1,7 @@
+# Ganchos locais. Instale uma vez com:  pre-commit install
+# A partir daí, todo "git commit" é barrado se trouxer um segredo.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks

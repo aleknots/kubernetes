@@ -1,0 +1,8 @@
+# Identidade do chart. "version" é a versão do PACOTE (o chart);
+# "appVersion" é a versão do SOFTWARE que ele instala (a imagem podinfo).
+apiVersion: v2
+name: web-app
+description: App web de estudo (podinfo) empacotada como Helm chart para o laboratório GitOps
+type: application
+version: 0.1.0 # suba esta versão sempre que mudar os templates
+appVersion: "6.17.0" # tag da imagem ghcr.io/stefanprodan/podinfo

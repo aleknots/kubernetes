@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: cicd-lab
+  namespace: argocd
+spec:
+  description: Projeto GitOps da esteira local (Bitbucket -> Bamboo -> SonarQube -> Nexus -> Argo CD)
+  sourceRepos:
+    # ⚠️ ALTERE AQUI caso mude o host/projeto do Bitbucket
+    - "http://bitbucket:7990/*"
+  destinations:
+    - namespace: demo-app-dev
+      server: https://kubernetes.default.svc
+    - namespace: demo-app-prd
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

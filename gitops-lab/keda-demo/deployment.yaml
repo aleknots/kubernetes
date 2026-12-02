@@ -1,0 +1,27 @@
+# "Worker" que só deve rodar em horário comercial.
+#
+# REPARE: não existe "replicas:" aqui. Quem decide o número de réplicas é o KEDA.
+# Se colocássemos replicas no Git, o Argo CD (selfHeal) e o KEDA ficariam
+# brigando: um sobe, o outro desce. Regra de ouro: quem escala é o autoscaler.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-horario-comercial
+  labels:
+    app: worker-horario-comercial
+spec:
+  selector:
+    matchLabels:
+      app: worker-horario-comercial
+  template:
+    metadata:
+      labels:
+        app: worker-horario-comercial
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          command: ["./podinfo", "--port=9898", "--level=info"]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 64Mi }

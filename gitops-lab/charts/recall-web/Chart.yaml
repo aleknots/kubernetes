@@ -1,0 +1,9 @@
+# Chart que imita a estrutura de uma app corporativa típica (módulo 09):
+# Deployment com sidecar, ServiceAccount própria, segredos vindos de um cofre externo
+# via Secrets Store CSI Driver, e imagem vinda do registry interno com tag de build do CI.
+apiVersion: v2
+name: recall-web
+description: App web de estudo no padrão corporativo (CI Bamboo + Argo CD manual + cofre de segredos)
+type: application
+version: 0.1.0
+appVersion: "build-do-ci" # a versão real vem de image.tag, escrita pelo "Bamboo"

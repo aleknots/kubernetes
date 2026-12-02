@@ -1,0 +1,25 @@
+name: Segredos - gitleaks
+
+# Barra qualquer push/PR que traga um segredo (token, senha, chave privada).
+# Falsos positivos conhecidos ficam em .gitleaks.toml.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Procurar segredos no histórico
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (histórico completo)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD":/repo zricethezav/gitleaks:v8.28.0 \
+            git /repo --no-banner --redact --verbose -c /repo/.gitleaks.toml

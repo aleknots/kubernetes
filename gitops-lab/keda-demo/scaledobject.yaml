@@ -1,0 +1,23 @@
+# ScaledObject = "regra de escala" do KEDA para um Deployment.
+# Gatilho "cron": 2 réplicas de segunda a sexta, das 08:00 às 18:00 (horário de Brasília).
+# Fora desse horário: ZERO réplicas (economia de recurso — o HPA nativo não chega a zero).
+#
+# Exercício (modulos/07-keda-e-karpenter.md): ajuste start/end para os próximos minutos,
+# faça commit e push, e assista: kubectl -n keda-demo get pods -w
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker-horario-comercial
+spec:
+  scaleTargetRef:
+    name: worker-horario-comercial # Deployment alvo
+  minReplicaCount: 0 # fora da janela: desliga tudo
+  maxReplicaCount: 3
+  cooldownPeriod: 60 # segundos esperando antes de reduzir
+  triggers:
+    - type: cron
+      metadata:
+        timezone: America/Sao_Paulo
+        start: 0 8 * * 1-5 # minuto hora dia mês dia-da-semana
+        end: 0 18 * * 1-5
+        desiredReplicas: "2"

@@ -1,0 +1,44 @@
+# KEDA instalado a partir de um Helm chart de TERCEIROS (repositório oficial do KEDA).
+# Repare: não existe nenhum arquivo do KEDA no nosso Git. Só esta Application,
+# que diz "use o chart keda, versão 2.21.0, com estes valores".
+# Para atualizar o KEDA no futuro: mude targetRevision, commit, push. Pronto.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keda
+  namespace: argocd
+  annotations:
+    # Onda -1: sincroniza ANTES das ondas 0 e 1 (o keda-demo precisa das CRDs do KEDA).
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://kedacore.github.io/charts # repositório Helm (não é Git!)
+    chart: keda
+    targetRevision: 2.21.0 # versão do chart
+    helm:
+      valuesObject: # equivale a um values.yaml, escrito aqui mesmo
+        resources:
+          operator:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          metricServer:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          webhooks:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 128Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: keda
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # As CRDs do KEDA são grandes demais para o "kubectl apply" tradicional
+      # (limite de 256 KB na anotação last-applied). Server-Side Apply resolve.
+      - ServerSideApply=true

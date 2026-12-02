@@ -1,0 +1,37 @@
+{
+  "datacenter": "SP-01",
+  "atualizado_em": "2026-10-28",
+  "servidores": [
+    {
+      "nome": "srv-ad-01",
+      "sistema": "Windows Server 2025",
+      "funcao": "controlador de domínio",
+      "cpu": 4,
+      "memoria_gb": 16,
+      "em_producao": true,
+      "ips": ["10.10.1.10"],
+      "tags": ["ad", "dns"]
+    },
+    {
+      "nome": "srv-esxi-03",
+      "sistema": "VMware ESXi 8",
+      "funcao": "virtualização",
+      "cpu": 64,
+      "memoria_gb": 512,
+      "em_producao": true,
+      "ips": ["10.10.2.13", "10.10.99.13"],
+      "tags": ["vmware", "cluster-a"]
+    },
+    {
+      "nome": "srv-web-legado",
+      "sistema": "Red Hat Enterprise Linux 8",
+      "funcao": "site institucional",
+      "cpu": 2,
+      "memoria_gb": 4,
+      "em_producao": false,
+      "ips": ["10.10.3.20"],
+      "tags": [],
+      "observacao": "Candidato a migrar para container.\nEsta é uma string de várias linhas: o \"|\" preserva as quebras de linha.\n"
+    }
+  ]
+}

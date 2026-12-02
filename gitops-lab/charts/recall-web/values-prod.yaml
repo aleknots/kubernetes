@@ -1,0 +1,18 @@
+# Ambiente PROD. Vive na branch "main".
+# A tag aqui é PROMOVIDA a partir do preview (a mesma imagem testada; sem novo build).
+image:
+  tag: ainda-sem-build # o "bamboo-simulado.sh promover" copia a tag que está em preview
+
+replicaCount: 2
+
+app:
+  environment: PROD
+  color: "#2e7d32"
+  message: "Produção: só recebe versões já validadas em preview"
+
+vault:
+  role: recall-web-prod
+  path: secret/data/recall-web/prod
+
+ingress:
+  host: recall-prod.localhost # http://recall-prod.localhost:8080

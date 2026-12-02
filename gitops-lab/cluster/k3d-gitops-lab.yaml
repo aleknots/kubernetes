@@ -1,0 +1,42 @@
+# Cluster k3d do laboratório GitOps.
+#
+# Por que k3d (e não kind)?
+#   - k3d roda o k3s, uma distribuição Kubernetes "enxuta" (~500 MB de RAM no nó).
+#   - Já vem com Traefik (Ingress Controller) e um load balancer na porta do host,
+#     então acessamos as aplicações por http://<nome>.localhost:8080 sem port-forward.
+#
+# Criar:   k3d cluster create --config cluster/k3d-gitops-lab.yaml
+# Parar:   k3d cluster stop gitops-lab     (libera a RAM, mantém tudo)
+# Iniciar: k3d cluster start gitops-lab
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: gitops-lab # contexto no kubectl: k3d-gitops-lab
+servers: 1 # 1 nó control-plane (também roda os pods)
+agents: 0 # sem workers extras: economiza ~300 MB por nó em um notebook de 8 GB
+image: rancher/k3s:v1.35.9-k3s1 # versão fixa = laboratório reproduzível
+kubeAPI:
+  hostIP: "127.0.0.1"
+  hostPort: "6550" # API do Kubernetes em https://127.0.0.1:6550
+ports:
+  - port: 8080:80 # http://*.localhost:8080 -> Traefik -> Ingress
+    nodeFilters:
+      - loadbalancer
+  - port: 8443:443 # https (opcional, certificado autoassinado do Traefik)
+    nodeFilters:
+      - loadbalancer
+# Registry de imagens local (faz o papel do ECR / Nexus / Artifactory do cliente).
+#   Do notebook (docker push):  localhost:5001/recall-web:preview-1
+#   Dentro do cluster (YAML):   registry.localhost:5001/recall-web:preview-1
+registries:
+  create:
+    name: registry.localhost
+    host: "0.0.0.0"
+    hostPort: "5001"
+options:
+  k3d:
+    wait: true
+    timeout: "180s"
+  kubeconfig:
+    updateDefaultKubeconfig: true # grava em ~/.kube/config
+    switchCurrentContext: true # kubectl passa a apontar para este cluster

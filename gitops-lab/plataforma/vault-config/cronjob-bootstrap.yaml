@@ -1,0 +1,39 @@
+# Roda o bootstrap.sh a cada 2 minutos.
+# Por que CronJob e não um Job único? O Vault do lab está em modo dev (memória):
+# depois de "k3d cluster stop/start" ele volta vazio, e este CronJob reconfigura sozinho.
+# Para rodar na hora: kubectl -n vault create job --from=cronjob/vault-bootstrap bootstrap-agora
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vault-bootstrap
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: bootstrap
+              image: hashicorp/vault:2.0.4
+              command: ["sh", "/scripts/bootstrap.sh"]
+              env:
+                - name: VAULT_ADDR
+                  value: http://vault.vault.svc:8200
+                - name: VAULT_TOKEN
+                  value: root # token raiz do modo dev: só aceitável em laboratório
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { memory: 128Mi }
+          volumes:
+            - name: scripts
+              configMap:
+                name: vault-bootstrap-script

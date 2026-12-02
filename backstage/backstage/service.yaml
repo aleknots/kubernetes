@@ -1,0 +1,19 @@
+# kubernetes/backstage/backstage/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: backstage
+  namespace: backstage
+spec:
+  type: NodePort # Define que o servico sera exposto em uma porta do host
+  selector:
+    app: backstage
+  ports:
+    - name: http
+      port: 7007
+      targetPort: 7007
+    - name: http-alt
+      port: 8081
+      targetPort: 7007
+      nodePort: 30081
+

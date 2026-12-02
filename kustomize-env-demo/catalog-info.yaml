@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kustomize-env-demo
+  title: Kustomize Multi-Env Demo
+  description: Aplicação HTML multi-ambiente (DEV, STG, PRD) gerenciada via Kustomize e Argo CD com Cloudflare Tunnel.
+  tags:
+    - kustomize
+    - argocd
+    - gitops
+    - cloudflare
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: service
+  lifecycle: production
+  owner: group:dev-team
+  system: sre-platform

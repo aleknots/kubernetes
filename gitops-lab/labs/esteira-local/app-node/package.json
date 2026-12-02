@@ -1,0 +1,19 @@
+{
+  "name": "@lab/status-api",
+  "version": "1.0.0",
+  "description": "API mínima em Node.js para o módulo 14: testes, publicação no Nexus (npm) e análise no SonarQube",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test",
+    "test:cov": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info"
+  },
+  "publishConfig": {
+    "registry": "http://nexus:8081/repository/npm-hosted/"
+  },
+  "files": [
+    "index.js",
+    "status.js"
+  ]
+}

@@ -1,0 +1,27 @@
+# Ambiente PROD: acompanha a branch "main", também com sync manual.
+# A versão chega aqui por PROMOÇÃO (scripts/bamboo-simulado.sh promover), não por build novo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: recall-web-prod
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+    argocd.argoproj.io/ignore-healthcheck: "true"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: main
+    path: gitops-lab/charts/recall-web
+    helm:
+      valueFiles:
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: recall-web-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

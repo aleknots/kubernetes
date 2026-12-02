@@ -1,0 +1,25 @@
+{{- if .Values.securityHeaders.enabled }}
+# Middleware do Traefik que adiciona cabeçalhos HTTP de segurança na resposta.
+# Não é preciso mudar a aplicação: quem injeta os cabeçalhos é o Ingress Controller.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ include "web-app.fullname" . }}-headers
+  labels:
+    {{- include "web-app.labels" . | nindent 4 }}
+spec:
+  headers:
+    contentSecurityPolicy: {{ .Values.securityHeaders.contentSecurityPolicy | quote }}
+    frameDeny: true # X-Frame-Options: DENY (ninguém coloca o site num iframe)
+    contentTypeNosniff: true # X-Content-Type-Options: nosniff
+    referrerPolicy: strict-origin-when-cross-origin
+    {{- with .Values.securityHeaders.corsAllowOrigins }}
+    # CORS: origens autorizadas a chamar esta API pelo navegador
+    accessControlAllowOriginList:
+      {{- toYaml . | nindent 6 }}
+    accessControlAllowMethods: ["GET", "POST", "OPTIONS"]
+    accessControlAllowHeaders: ["Content-Type"]
+    accessControlMaxAge: 600
+    addVaryHeader: true
+    {{- end }}
+{{- end }}

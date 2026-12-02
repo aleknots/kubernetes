@@ -1,0 +1,41 @@
+# ==============================================================================
+# Cluster k3d do cicd-lab — conectado à rede Docker 'cicd-net'
+#
+# Por que compartilhar a rede 'cicd-net'?
+#   - O Argo CD (dentro do k3d) clona direto do Bitbucket em http://bitbucket:7990
+#   - Os nós do k3d puxam imagens direto do Sonatype Nexus em http://nexus:5000
+#   - Portas 8090/8444/6551 evitam conflito com o gitops-lab (8080/8443/6550)
+# ==============================================================================
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: cicd-lab
+servers: 1
+agents: 0
+network: cicd-net
+kubeAPI:
+  hostIP: "127.0.0.1"
+  hostPort: "6551"
+ports:
+  - port: 8090:80
+    nodeFilters:
+      - loadbalancer
+  - port: 8444:443
+    nodeFilters:
+      - loadbalancer
+registries:
+  config: |
+    mirrors:
+      "localhost:5000":
+        endpoint:
+          - "http://nexus:5000"
+      "nexus:5000":
+        endpoint:
+          - "http://nexus:5000"
+options:
+  k3d:
+    wait: true
+    timeout: "180s"
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

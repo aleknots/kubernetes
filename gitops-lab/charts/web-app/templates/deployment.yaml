@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "web-app.fullname" . }}
+  labels:
+    {{- include "web-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "web-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "web-app.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - ./podinfo
+            - --port=9898
+            - --level=info
+          env:
+            - name: PODINFO_UI_MESSAGE
+              value: {{ printf "[%s] %s" .Values.app.environment .Values.app.message | quote }}
+            - name: PODINFO_UI_COLOR
+              value: {{ .Values.app.color | quote }}
+            - name: PODINFO_RANDOM_ERROR
+              value: {{ .Values.app.randomError | quote }}
+            - name: PODINFO_RANDOM_DELAY
+              value: {{ .Values.app.randomDelay | quote }}
+          ports:
+            - name: http
+              containerPort: 9898
+          # Kubernetes só manda tráfego quando o readiness responde OK,
+          # e reinicia o container se o liveness parar de responder.
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

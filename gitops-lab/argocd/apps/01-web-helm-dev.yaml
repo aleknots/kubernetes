@@ -1,0 +1,27 @@
+# Nosso Helm chart (gitops-lab/charts/web-app) implantado em DEV.
+# O mesmo chart serve DEV e PRD: o que muda é o arquivo de valores.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-helm-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: main
+    path: gitops-lab/charts/web-app # chart dentro do nosso Git
+    helm:
+      valueFiles:
+        - values-dev.yaml # sobrescreve o values.yaml padrão do chart
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: web-helm-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

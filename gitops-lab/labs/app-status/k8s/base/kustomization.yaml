@@ -1,0 +1,14 @@
+# Base da app-status: a mesma imagem para todas as variantes.
+# Cada overlay só muda o que é diferente (banco, host, credenciais), como no kustomize-env-demo.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: app-config
+    literals:
+      - APP_NOME=app-status
+      - AMBIENTE=LAB
+      - BANCO=nenhum

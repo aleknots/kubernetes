@@ -1,0 +1,178 @@
+# ==============================================================================
+# cicd-lab — Stack de CI/CD local para WSL2
+# Serviços:
+#   - postgres      : PostgreSQL 16 compartilhado (bitbucket, bamboo, sonarqube)
+#   - bitbucket     : Repositório Git (http://localhost:7990)
+#   - bamboo        : Servidor CI/CD (http://localhost:8085)
+#   - bamboo-agent  : Agente de build com Docker/Python/Sonar (profile: agent)
+#   - sonarqube     : Qualidade e cobertura de código (http://localhost:9000)
+#   - nexus         : Sonatype Nexus 3 + Docker Registry (http://localhost:8081 / :5000)
+#
+# O Argo CD roda no cluster k3d 'cicd-lab' conectado à mesma rede 'cicd-net'.
+# ==============================================================================
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: cicd-postgres
+    hostname: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-postgres_lab_admin}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cicd-net
+
+  bitbucket:
+    image: ${BITBUCKET_IMAGE:-atlassian/bitbucket:latest}
+    container_name: cicd-bitbucket
+    hostname: bitbucket
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BITBUCKET_HTTP_PORT:-7990}:7990"
+      - "${BITBUCKET_SSH_PORT:-7999}:7999"
+    environment:
+      JDBC_DRIVER: org.postgresql.Driver
+      JDBC_URL: jdbc:postgresql://postgres:5432/bitbucket
+      JDBC_USER: ${BITBUCKET_DB_USER:-bitbucket}
+      JDBC_PASSWORD: ${BITBUCKET_DB_PASSWORD:-bitbucket_lab_pass}
+      JVM_MINIMUM_MEMORY: ${BITBUCKET_JVM_MIN:-512m}
+      JVM_MAXIMUM_MEMORY: ${BITBUCKET_JVM_MAX:-1280m}
+      SERVER_PORT: 7990
+    volumes:
+      - bitbucket_data:/var/atlassian/application-data/bitbucket
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7990/status | grep -q RUNNING"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    networks:
+      - cicd-net
+
+  bamboo:
+    image: ${BAMBOO_IMAGE:-atlassian/bamboo:latest}
+    container_name: cicd-bamboo
+    hostname: bamboo
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BAMBOO_HTTP_PORT:-8085}:8085"
+      - "${BAMBOO_JMS_PORT:-54663}:54663"
+    environment:
+      JVM_MINIMUM_MEMORY: ${BAMBOO_JVM_MIN:-512m}
+      JVM_MAXIMUM_MEMORY: ${BAMBOO_JVM_MAX:-1280m}
+    volumes:
+      - bamboo_data:/var/atlassian/application-data/bamboo
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8085/rest/api/latest/status >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    networks:
+      - cicd-net
+
+  # Suba o agente APÓS finalizar o wizard inicial do Bamboo:
+  #   docker compose --profile agent up -d --build bamboo-agent
+  bamboo-agent:
+    build:
+      context: ./bamboo-agent
+      args:
+        BAMBOO_AGENT_IMAGE: ${BAMBOO_AGENT_IMAGE:-atlassian/bamboo-agent-base:latest}
+    image: cicd-lab/bamboo-agent:local
+    container_name: cicd-bamboo-agent
+    hostname: bamboo-agent
+    profiles:
+      - agent
+    restart: unless-stopped
+    depends_on:
+      - bamboo
+    environment:
+      BAMBOO_SERVER: http://bamboo:8085/agentServer/
+      SONAR_HOST_URL: http://sonarqube:9000
+      NEXUS_REGISTRY: localhost:${NEXUS_DOCKER_PORT:-5000}
+    volumes:
+      - bamboo_agent_data:/var/atlassian/application-data/bamboo-agent
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - cicd-net
+
+  sonarqube:
+    image: ${SONARQUBE_IMAGE:-sonarqube:community}
+    container_name: cicd-sonarqube
+    hostname: sonarqube
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${SONARQUBE_HTTP_PORT:-9000}:9000"
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://postgres:5432/sonarqube
+      SONAR_JDBC_USERNAME: ${SONAR_DB_USER:-sonarqube}
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:-sonarqube_lab_pass}
+      SONAR_WEB_JAVAADDITIONALOPTS: ${SONAR_WEB_OPTS:--Xms256m -Xmx512m}
+      SONAR_CE_JAVAADDITIONALOPTS: ${SONAR_CE_OPTS:--Xms256m -Xmx512m}
+      SONAR_SEARCH_JAVAADDITIONALOPTS: ${SONAR_SEARCH_OPTS:--Xms256m -Xmx512m}
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    networks:
+      - cicd-net
+
+  nexus:
+    image: ${NEXUS_IMAGE:-sonatype/nexus3:latest}
+    container_name: cicd-nexus
+    hostname: nexus
+    restart: unless-stopped
+    ports:
+      - "${NEXUS_HTTP_PORT:-8081}:8081"
+      - "${NEXUS_DOCKER_PORT:-5000}:5000"
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: ${NEXUS_VM_PARAMS:--Xms512m -Xmx1024m -XX:MaxDirectMemorySize=512m -XX:+UseG1GC}
+    volumes:
+      - nexus_data:/nexus-data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/service/rest/v1/status >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    networks:
+      - cicd-net
+
+volumes:
+  postgres_data:
+  bitbucket_data:
+  bamboo_data:
+  bamboo_agent_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
+  nexus_data:
+
+networks:
+  cicd-net:
+    name: cicd-net
+    driver: bridge

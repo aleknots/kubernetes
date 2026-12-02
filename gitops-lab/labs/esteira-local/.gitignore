@@ -1,0 +1,4 @@
+.sonar-token
+app-java/target/
+app-node/coverage/
+**/.scannerwork/

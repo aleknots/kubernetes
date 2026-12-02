@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gitops-lab
+  title: Laboratório GitOps (k3d + Argo CD)
+  description: Laboratório local de estudo com k3d, Argo CD (App of Apps e ApplicationSet), Helm chart próprio, Kustomize e KEDA, dimensionado para notebook de 8 GB.
+  tags:
+    - argocd
+    - gitops
+    - helm
+    - kustomize
+    - keda
+    - k3d
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:sre-team
+  system: sre-platform

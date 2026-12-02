@@ -1,0 +1,12 @@
+# O repositório é editado no Windows e executado no Ubuntu.
+# Garante final de linha LF (Linux) nos scripts e YAMLs, mesmo vindo do Windows:
+# um script .sh com CRLF falha com "bash: $'\r': command not found".
+*.sh   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.tpl  text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.ps1  text eol=lf
+*.tmpl text eol=lf
+Dockerfile text eol=lf

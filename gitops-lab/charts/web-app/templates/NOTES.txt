@@ -1,0 +1,11 @@
+{{ .Chart.Name }} implantado como "{{ .Release.Name }}" no namespace "{{ .Release.Namespace }}".
+{{- if .Values.ingress.enabled }}
+
+Abra no navegador: http://{{ .Values.ingress.host }}:8080
+{{- end }}
+
+Endpoints úteis para estudar:
+  /api/info        informações do pod (JSON)
+  /status/503      responde com o código HTTP que você pedir
+  /delay/3         responde depois de 3 segundos
+  /headers         mostra os cabeçalhos que chegaram ao pod

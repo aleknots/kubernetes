@@ -1,0 +1,16 @@
+# OVERLAY DEV: herda a base e aplica "remendos" (patches).
+# Este estilo é o "strategic merge patch": você escreve só o pedaço do YAML
+# que muda, no mesmo formato do original, e o Kustomize mescla.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - path: patch-deployment.yaml
+  - target: # patch JSON 6902: operações precisas num caminho do YAML
+      kind: Ingress
+      name: web-app
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: kust-dev.localhost

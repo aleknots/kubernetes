@@ -1,0 +1,25 @@
+# AppProject = "cerca de segurança" das aplicações.
+# Define DE ONDE o Argo CD pode buscar (sourceRepos) e PARA ONDE pode aplicar
+# (destinations). Uma Application que tente usar outro repositório é recusada.
+# Pense numa OU do AD com delegação: quem está nela só mexe no que foi liberado.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: gitops-lab
+  namespace: argocd
+spec:
+  description: Laboratório de estudo GitOps (k3d + Argo CD + Helm + Kustomize + KEDA)
+  sourceRepos:
+    # ⚠️ ALTERE AQUI se você fizer fork: o seu repositório
+    - https://github.com/aleknots/kubernetes.git
+    # Repositórios Helm oficiais de terceiros
+    - https://kedacore.github.io/charts # KEDA
+    - https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts # Secrets Store CSI Driver
+    - https://helm.releases.hashicorp.com # Vault
+  destinations:
+    - server: https://kubernetes.default.svc # o próprio cluster onde o Argo CD roda
+      namespace: "*"
+  clusterResourceWhitelist:
+    # O KEDA cria recursos de cluster (CRDs, ClusterRoles, APIService) e as apps criam Namespaces.
+    - group: "*"
+      kind: "*"

@@ -1,0 +1,50 @@
+# HashiCorp Vault em modo DEV: o "cofre de segredos" do laboratório.
+# Faz o papel do AWS Secrets Manager / CyberArk do cliente.
+#
+# ⚠️ Modo dev = sem persistência e sem selagem: tudo fica em memória e o token raiz é "root".
+# Se o cluster reiniciar, o Vault volta vazio; o CronJob de plataforma/vault-config reconfigura.
+# NUNCA use modo dev fora de laboratório.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vault
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://helm.releases.hashicorp.com
+    chart: vault
+    targetRevision: 0.34.1 # Vault 2.0.4
+    helm:
+      valuesObject:
+        server:
+          dev:
+            enabled: true
+            devRootToken: root
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+        injector:
+          enabled: false # usamos o CSI Driver, não o injetor de sidecar do Vault
+        csi:
+          enabled: true # instala o "provider" do Vault para o Secrets Store CSI Driver
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          agent:
+            resources:
+              requests: { cpu: 10m, memory: 32Mi }
+              limits: { memory: 128Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vault
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

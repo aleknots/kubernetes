@@ -1,0 +1,102 @@
+# =============================================================================
+# Pipeline do Azure DevOps para o recall-web (módulo 10).
+# Faz o mesmo papel do Bamboo do cliente: valida, builda a imagem, publica,
+# atualiza a tag no Git (branch preview) e, depois de APROVAÇÃO, promove para prod.
+# O Argo CD continua fazendo o deploy (sync manual), exatamente como no módulo 9.
+#
+# Roda num AGENTE PRÓPRIO (self-hosted) no seu Ubuntu, que enxerga o registry do k3d.
+# Pré-requisitos (passo a passo no módulo 10):
+#   - pool de agentes "Default" com o seu Ubuntu registrado como agente
+#   - variável secreta GITHUB_TOKEN no pipeline (token do GitHub com permissão de escrita)
+#   - ambiente "recall-web-prod" com aprovação configurada (Pipelines > Environments)
+# =============================================================================
+
+# Gatilho: só roda quando o CÓDIGO da aplicação ou do chart muda na main.
+# O pipeline escreve na branch preview e em values-prod.yaml, que não disparam de novo.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - gitops-lab/app-site/*
+      - gitops-lab/charts/recall-web/templates/*
+
+pr: none
+
+pool:
+  name: Default # pool de agentes self-hosted (seu notebook)
+
+variables:
+  CI_NOME: Azure Pipelines
+  AUTOR_NOME: Azure Pipelines (lab)
+  AUTOR_EMAIL: azure-pipelines@lab.local
+  REPO_GITHUB: github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+
+stages:
+  # ---------------------------------------------------------------------------
+  - stage: Validar
+    displayName: Validar YAML e chart
+    jobs:
+      - job: lint
+        displayName: yamllint + helm lint
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - script: |
+              set -euo pipefail
+              yamllint -d '{extends: relaxed, rules: {line-length: disable, document-start: disable}, ignore: "gitops-lab/charts/*/templates/"}' gitops-lab
+              helm lint gitops-lab/charts/recall-web -f gitops-lab/charts/recall-web/values-preview.yaml
+            displayName: Lint
+
+  # ---------------------------------------------------------------------------
+  - stage: Build_Preview
+    displayName: Build + deploy em preview
+    dependsOn: Validar
+    jobs:
+      - job: build
+        displayName: Imagem e atualização do Git
+        steps:
+          - checkout: self
+            fetchDepth: 0 # histórico completo: o script precisa das branches main e preview
+            persistCredentials: false
+          # Variáveis SECRETAS não viram variáveis de ambiente sozinhas: precisam ser
+          # mapeadas explicitamente em "env:". Isso evita vazamento acidental nos logs.
+          - script: |
+              set -euo pipefail
+              git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@${REPO_GITHUB}"
+              BUILD_NUMBER="$(Build.BuildId)" bash gitops-lab/scripts/bamboo-simulado.sh build preview
+            displayName: Build, push e commit da tag (preview)
+            env:
+              GITHUB_TOKEN: $(GITHUB_TOKEN)
+          - script: git remote set-url origin "https://$(REPO_GITHUB)"
+            displayName: Remover o token da configuração do Git
+            condition: always()
+
+  # ---------------------------------------------------------------------------
+  - stage: Promover_Prod
+    displayName: Promover para prod (com aprovação)
+    dependsOn: Build_Preview
+    jobs:
+      # "deployment job" + "environment": é aqui que o Azure DevOps pede APROVAÇÃO
+      # (configurada no ambiente recall-web-prod) antes de continuar.
+      - deployment: promover
+        displayName: Promover a mesma imagem para prod
+        environment: recall-web-prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self # deployment jobs não fazem checkout sozinhos
+                  fetchDepth: 0
+                  persistCredentials: false
+                - script: |
+                    set -euo pipefail
+                    git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@${REPO_GITHUB}"
+                    bash gitops-lab/scripts/bamboo-simulado.sh promover prod
+                  displayName: Atualizar a tag de prod na main
+                  env:
+                    GITHUB_TOKEN: $(GITHUB_TOKEN)
+                - script: git remote set-url origin "https://$(REPO_GITHUB)"
+                  displayName: Remover o token da configuração do Git
+                  condition: always()

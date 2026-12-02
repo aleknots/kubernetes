@@ -1,0 +1,65 @@
+# Módulo 12: app publicada em HTTPS com o certificado do cert-manager.
+# Acesso: https://tls-demo.localhost:8443  (Traefik termina o TLS e fala HTTP com o pod)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tls-demo
+  namespace: tls-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tls-demo }
+  template:
+    metadata:
+      labels: { app: tls-demo }
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          ports:
+            - containerPort: 9898
+              name: http
+          env:
+            - name: PODINFO_UI_MESSAGE
+              value: "Conexão HTTPS com certificado da CA do laboratório"
+            # Variáveis vindas de um Secret: o pod enxerga o valor em texto (não em base64)
+            - name: DB_USUARIO
+              valueFrom:
+                secretKeyRef: { name: opaque-stringdata, key: usuario }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tls-demo
+  namespace: tls-lab
+spec:
+  selector: { app: tls-demo }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tls-demo
+  namespace: tls-lab
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  tls:
+    - hosts: [tls-demo.localhost]
+      secretName: tls-demo-cert
+  rules:
+    - host: tls-demo.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tls-demo
+                port: { name: http }

@@ -1,0 +1,52 @@
+# Módulo 12: uma CA interna e um certificado emitidos pelo cert-manager.
+# Pré-requisito: cert-manager instalado (veja o módulo). Aplicar: kubectl apply -f labs/secrets-tls/02-ca-e-certificado.yaml
+#
+# Cadeia montada aqui (igual a uma CA corporativa):
+#   ClusterIssuer "selfsigned"  ->  Certificate "lab-ca" (a CA raiz, isCA: true)
+#   ClusterIssuer "lab-ca"      ->  Certificate "tls-demo" (o certificado do site, assinado pela CA)
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: Lab Root CA
+  secretName: lab-ca          # Secret do tipo kubernetes.io/tls com a chave e o certificado da CA
+  duration: 87600h            # 10 anos
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab-ca
+spec:
+  ca:
+    secretName: lab-ca        # a CA acima assina os próximos certificados
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tls-demo
+  namespace: tls-lab
+spec:
+  secretName: tls-demo-cert   # o cert-manager cria/renova este Secret (tipo kubernetes.io/tls)
+  duration: 720h              # 30 dias
+  renewBefore: 240h           # renova 10 dias antes de vencer
+  dnsNames:
+    - tls-demo.localhost
+  issuerRef:
+    name: lab-ca
+    kind: ClusterIssuer

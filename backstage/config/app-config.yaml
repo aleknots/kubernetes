@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: backstage
+data:
+  app-config.yaml: |
+    app:
+      title: SRE Developer Portal
+      baseUrl: https://backstage.lab.example.com
+    organization:
+      name: SRE & Cloud Engineering
+    backend:
+      baseUrl: https://backstage.lab.example.com
+      listen:
+        host: 0.0.0.0
+        port: 7007
+      cors:
+        origin: https://backstage.lab.example.com
+      auth:
+        keys:
+          - secret: ${BACKEND_SECRET}
+      database:
+        client: pg
+        connection:
+          host: ${POSTGRES_HOST}
+          port: ${POSTGRES_PORT}
+          user: ${POSTGRES_USER}
+          password: ${POSTGRES_PASSWORD}
+          database: ${POSTGRES_DB}
+          ssl: false
+    integrations:
+      github:
+        - host: github.com
+          token: ${GITHUB_TOKEN}
+    auth:
+      environment: production
+      providers:
+        guest:
+          dangerouslyAllowAuthenticatedUser: true
+        github:
+          development:
+            clientId: ${AUTH_GITHUB_CLIENT_ID}
+            clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+          production:
+            clientId: ${AUTH_GITHUB_CLIENT_ID}
+            clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+    catalog:
+      import:
+        entityFilename: catalog-info.yaml
+      rules:
+        - allow: [Component, System, Group, User, Resource, Location, Template, API]
+      locations:
+        - type: file
+          target: /app/catalog-info.yaml
+        - type: file
+          target: /opt/app-root/src/catalog-info.yaml

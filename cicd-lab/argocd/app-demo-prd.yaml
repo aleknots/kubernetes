@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app-prd
+  namespace: argocd
+spec:
+  project: cicd-lab
+  source:
+    # ⚠️ ALTERE AQUI caso use outro projeto/slug no Bitbucket
+    repoURL: http://bitbucket:7990/scm/demo/demo-app.git
+    targetRevision: main
+    path: gitops/demo-app/overlays/prd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-app-prd
+  syncPolicy:
+    # Produção sem sync automático: simula aprovação manual no Argo CD após validar DEV
+    syncOptions:
+      - CreateNamespace=true

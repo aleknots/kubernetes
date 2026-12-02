@@ -1,0 +1,114 @@
+# ==============================================================================
+# Bamboo YAML Specs (v2) — Esteira completa da demo-app
+# Fluxo:
+#   1. Test & Quality : pytest + cobertura XML + envio ao SonarQube
+#   2. Build & Push   : build da imagem Docker + push para o Sonatype Nexus (:5000)
+#   3. GitOps Update  : atualiza a tag em gitops/demo-app/overlays/dev/kustomization.yaml
+#                       e faz commit no Bitbucket -> Argo CD sincroniza DEV!
+#
+# Configure no Bamboo as variáveis do plano (Plan Variables):
+#   - SONAR_TOKEN       : token gerado no SonarQube (My Account -> Security)
+#   - NEXUS_USER        : usuário do Nexus (ex.: admin)
+#   - NEXUS_PASSWORD    : senha do Nexus (marque como password/secret)
+#   - BITBUCKET_USER    : usuário do Bitbucket para push GitOps (ex.: admin)
+#   - BITBUCKET_PASS    : senha ou HTTP Access Token do Bitbucket (secret)
+# ==============================================================================
+---
+version: 2
+plan:
+  project-key: DEMO
+  key: APP
+  name: Demo App Pipeline
+
+stages:
+  - Test and Quality:
+      manual: false
+      final: false
+      jobs:
+        - Unit Tests and SonarQube
+  - Build and Publish:
+      manual: false
+      final: false
+      jobs:
+        - Docker Build and Push to Nexus
+  - GitOps Deploy Dev:
+      manual: false
+      final: false
+      jobs:
+        - Update Dev Manifest in Bitbucket
+
+Unit Tests and SonarQube:
+  tasks:
+    - checkout:
+        force-clean-build: true
+    - script:
+        interpreter: SHELL
+        description: Executar pytest com cobertura XML
+        scripts:
+          - |
+            set -euo pipefail
+            cd app
+            python3 -m venv .venv
+            . .venv/bin/activate
+            pip install --quiet -r requirements-dev.txt
+            pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing
+    - script:
+        interpreter: SHELL
+        description: Enviar análise e cobertura para o SonarQube
+        scripts:
+          - |
+            set -euo pipefail
+            cd app
+            sonar-scanner \
+              -Dsonar.host.url=http://sonarqube:9000 \
+              -Dsonar.token="${bamboo_SONAR_TOKEN}" \
+              -Dsonar.projectVersion="build-${bamboo_buildNumber}"
+
+Docker Build and Push to Nexus:
+  tasks:
+    - checkout:
+        force-clean-build: true
+    - script:
+        interpreter: SHELL
+        description: Build da imagem Docker e push no Sonatype Nexus
+        scripts:
+          - |
+            set -euo pipefail
+            IMAGE_TAG="v1.0.${bamboo_buildNumber}"
+            SHORT_SHA="${bamboo_repository_revision_number:0:7}"
+            REGISTRY="localhost:5000"
+            IMAGE="${REGISTRY}/demo-app:${IMAGE_TAG}"
+
+            echo "${bamboo_NEXUS_PASSWORD}" | docker login "${REGISTRY}" -u "${bamboo_NEXUS_USER}" --password-stdin
+            docker build \
+              --build-arg APP_VERSION="${IMAGE_TAG}" \
+              --build-arg GIT_COMMIT="${SHORT_SHA}" \
+              -t "${IMAGE}" \
+              ./app
+            docker push "${IMAGE}"
+            echo "Imagem publicada: ${IMAGE}"
+
+Update Dev Manifest in Bitbucket:
+  tasks:
+    - checkout:
+        force-clean-build: true
+    - script:
+        interpreter: SHELL
+        description: Atualizar tag GitOps de DEV no Bitbucket (dispara Argo CD)
+        scripts:
+          - |
+            set -euo pipefail
+            IMAGE_TAG="v1.0.${bamboo_buildNumber}"
+            MANIFEST="gitops/demo-app/overlays/dev/kustomization.yaml"
+
+            yq -i ".images[0].newTag = \"${IMAGE_TAG}\"" "${MANIFEST}"
+
+            git config user.name "Bamboo CI"
+            git config user.email "bamboo-ci@cicd-lab.local"
+            git add "${MANIFEST}"
+            if git diff --cached --quiet; then
+              echo "Sem alterações no manifesto GitOps."
+              exit 0
+            fi
+            git commit -m "chore(gitops): atualiza demo-app dev para ${IMAGE_TAG} [skip ci]"
+            git push "http://${bamboo_BITBUCKET_USER}:${bamboo_BITBUCKET_PASS}@bitbucket:7990/scm/demo/demo-app.git" HEAD:main

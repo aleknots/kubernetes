@@ -1,0 +1,105 @@
+# Implanta a imagem site-estudo no cluster k3d (módulos F5 e F6).
+# Esta app NÃO é gerenciada pelo Argo CD: a imagem só existe no seu notebook
+# (importada com "k3d image import"), então ela fica fora do GitOps de propósito.
+#
+#   kubectl apply -f app-site/k8s/site-estudo.yaml
+#   -> http://site.localhost:8080
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: site-estudo
+---
+# ConfigMap = variáveis de ambiente NÃO secretas, fora da imagem.
+# Mudou aqui? Basta reiniciar os pods: a mesma imagem passa a se comportar diferente.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site-estudo-config
+  namespace: site-estudo
+data:
+  AMBIENTE: K8S
+  COR_FUNDO: "#00695c"
+  MENSAGEM: "Variáveis vindas de um ConfigMap do Kubernetes."
+---
+# Secret = variáveis sensíveis (senhas, tokens).
+# ATENÇÃO: o valor fica só em base64 no cluster, que NÃO é criptografia
+# (echo <valor> | base64 -d revela). Nunca faça commit de Secret real no Git:
+# use cofre (Vault, AWS Secrets Manager) ou Sealed Secrets / External Secrets.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: site-estudo-secret
+  namespace: site-estudo
+type: Opaque
+stringData: # stringData aceita texto puro; o Kubernetes converte para base64
+  TOKEN_API: token-de-exemplo-nao-use-em-producao
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site-estudo
+  namespace: site-estudo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: site-estudo
+  template:
+    metadata:
+      labels:
+        app: site-estudo
+    spec:
+      containers:
+        - name: site
+          image: site-estudo:1.0
+          imagePullPolicy: Never # a imagem foi importada no cluster; não tente baixar
+          envFrom:
+            - configMapRef:
+                name: site-estudo-config # TODAS as chaves viram variáveis
+          env:
+            - name: TOKEN_API # uma chave específica de um Secret
+              valueFrom:
+                secretKeyRef:
+                  name: site-estudo-secret
+                  key: TOKEN_API
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: http }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site-estudo
+  namespace: site-estudo
+spec:
+  selector:
+    app: site-estudo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: site-estudo
+  namespace: site-estudo
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: site.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: site-estudo
+                port:
+                  name: http

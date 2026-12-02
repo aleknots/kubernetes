@@ -1,0 +1,11 @@
+{
+  "descricao": "Lista de URLs que os scripts verificar-urls.sh e Verificar-Urls.ps1 testam",
+  "urls": [
+    { "nome": "Argo CD", "url": "http://argocd.localhost:8080/healthz", "esperado": 200 },
+    { "nome": "Helm DEV", "url": "http://helm-dev.localhost:8080/readyz", "esperado": 200 },
+    { "nome": "Helm PRD", "url": "http://helm-prd.localhost:8080/readyz", "esperado": 200 },
+    { "nome": "Kustomize DEV", "url": "http://kust-dev.localhost:8080/readyz", "esperado": 200 },
+    { "nome": "Kustomize PRD", "url": "http://kust-prd.localhost:8080/readyz", "esperado": 200 },
+    { "nome": "Erro proposital", "url": "http://helm-dev.localhost:8080/status/503", "esperado": 503 }
+  ]
+}

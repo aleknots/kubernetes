@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailserver
+  namespace: mailserver
+  labels:
+    app.kubernetes.io/name: docker-mailserver
+    app.kubernetes.io/instance: mailserver-main
+spec:
+  replicas: 1
+  # Estratégia Recreate é mandatória para PVCs ReadWriteOnce (RWO) no Kubernetes
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: docker-mailserver
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: docker-mailserver
+    spec:
+      containers:
+        - name: mailserver
+          image: ghcr.io/docker-mailserver/docker-mailserver:latest
+          imagePullPolicy: IfNotPresent
+
+          # Capacidades necessárias para execução de serviços como Fail2ban e utilitários de rede
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN # Necessário para o Fail2ban gerenciar regras de firewall iptables
+
+          # Importação automatizada de todas as variáveis de ambiente
+          envFrom:
+            - configMapRef:
+                name: mailserver-config
+            - secretRef:
+                name: mailserver-secret
+
+          ports:
+            - name: smtp
+              containerPort: 25
+              protocol: TCP
+            - name: smtps
+              containerPort: 465
+              protocol: TCP
+            - name: submission
+              containerPort: 587
+              protocol: TCP
+            - name: imaps
+              containerPort: 993
+              protocol: TCP
+
+          # Limites de recursos (otimizados para rodar sem ClamAV)
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1536Mi"
+
+          # Mapeamento dos diretórios persistentes e certificados
+          volumeMounts:
+            - name: mail-storage
+              mountPath: /var/mail
+              subPath: mail
+            - name: mail-storage
+              mountPath: /var/mail-state
+              subPath: state
+            - name: mail-storage
+              mountPath: /tmp/docker-mailserver
+              subPath: config
+            # ⚠️ ALTERE AQUI: Se usar SSL manual / Let's Encrypt, atualize com o seu FQDN
+            - name: mail-tls
+              mountPath: /etc/letsencrypt/live/mail.seu-dominio.com.br
+              readOnly: true
+
+          # Sondas de Liveness e Readiness
+          livenessProbe:
+            tcpSocket:
+              port: 587
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 993
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+      volumes:
+        - name: mail-storage
+          hostPath:
+            path: /var/lib/docker-mailserver
+            type: DirectoryOrCreate
+        - name: mail-tls
+          secret:
+            secretName: mailserver-tls
+            optional: true
+            items:
+              - key: tls.crt
+                path: fullchain.pem
+              - key: tls.key
+                path: privkey.pem

@@ -1,0 +1,29 @@
+# O MESMO Helm chart do DEV, agora com values-prd.yaml.
+# Compare com 01-web-helm-dev.yaml: só mudam o nome, o arquivo de valores e o namespace.
+# Escrever um arquivo destes por ambiente é o estilo "App of Apps".
+# Veja 03-web-kustomize-appset.yaml para o estilo "ApplicationSet" (um gerador).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-helm-prd
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-lab
+  source:
+    repoURL: https://github.com/aleknots/kubernetes.git # ⚠️ ALTERE AQUI se fizer fork
+    targetRevision: main
+    path: gitops-lab/charts/web-app
+    helm:
+      valueFiles:
+        - values-prd.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: web-helm-prd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

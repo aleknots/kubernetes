@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-status
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-status
+  template:
+    metadata:
+      labels:
+        app: app-status
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: app
+          image: app-status:1.0
+          # A imagem foi importada no cluster (k3d image import): não tente baixar de um registry.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: app-config   # BANCO, DB_HOST, DB_PORTA, DB_NOME, AMBIENTE...
+            - secretRef:
+                name: app-db       # DB_USUARIO e DB_SENHA
+                optional: true     # a variante sem banco não tem Secret
+          # Liveness e readiness olham só o processo (/healthz), NÃO o banco.
+          # Se a readiness dependesse do banco, o pod sairia do Service quando o banco caísse
+          # e o usuário veria um 503 cru do Ingress em vez da tela de erro amigável (módulo 17).
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 10m, memory: 48Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

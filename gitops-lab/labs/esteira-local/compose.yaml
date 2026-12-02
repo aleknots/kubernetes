@@ -1,0 +1,43 @@
+# Módulo 14: Nexus Repository + SonarQube para praticar a esteira (Maven e Node) no notebook.
+# Subir: bash labs/esteira-local/scripts/01-subir.sh      Memória: ~3 GB (pare o cluster k3d antes num notebook de 8 GB)
+name: esteira-local
+services:
+  nexus:
+    image: sonatype/nexus3:3.99.0
+    container_name: nexus
+    ports:
+      - "8081:8081" # interface e repositórios (Maven, npm)
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: "-Xms512m -Xmx1024m -XX:MaxDirectMemorySize=512m"
+    volumes:
+      - nexus-data:/nexus-data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/service/rest/v1/status || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+  sonarqube:
+    image: sonarqube:26.11.0.134175-community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      # Sem isto o Elasticsearch interno exige vm.max_map_count=262144 no host (sudo sysctl)
+      SONAR_SEARCH_JAVAADDITIONALOPTS: "-Dnode.store.allow_mmap=false"
+      SONAR_WEB_JAVAOPTS: "-Xms256m -Xmx512m"
+      SONAR_CE_JAVAOPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9000/api/system/status | grep -q '\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+volumes:
+  nexus-data:
+  sonar-data:
+  sonar-extensions:
+networks:
+  default:
+    name: esteira-net # os containers de build (Maven, Node, scanner) entram nesta rede

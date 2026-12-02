@@ -1,0 +1,14 @@
+# BASE: o YAML "puro", sem variáveis, comum a todos os ambientes.
+# Compare com charts/web-app: lá existem templates com {{ }}; aqui é YAML normal.
+# Ver o resultado: kubectl kustomize kustomize/web-app/overlays/dev
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: web-app
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: true # também entra no selector do Deployment/Service
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml

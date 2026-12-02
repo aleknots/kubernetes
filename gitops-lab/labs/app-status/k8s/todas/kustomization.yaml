@@ -1,0 +1,9 @@
+# Sobe o namespace e as 4 variantes de uma vez: kubectl apply -k labs/app-status/k8s/todas
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - ../overlays/sem-banco
+  - ../overlays/postgres
+  - ../overlays/mysql
+  - ../overlays/mongodb

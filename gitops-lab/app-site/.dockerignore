@@ -1,0 +1,6 @@
+# Arquivos que NÃO vão para o "contexto de build" (o que o docker build enxerga).
+# Menos arquivos = build mais rápido e nada sensível dentro da imagem.
+k8s/
+*.md
+.env
+.env.*

@@ -1,0 +1,83 @@
+# kubernetes/backstage/backstage/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backstage
+  namespace: backstage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backstage
+  template:
+    metadata:
+      labels:
+        app: backstage
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-09-16T19:25:00Z"
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z -w 2 postgres 5432; do echo "Aguardando PostgreSQL..."; sleep 2; done;']
+      containers:
+        - name: backstage
+          image: ghcr.io/backstage/backstage:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 7007
+          envFrom:
+            - secretRef:
+                name: postgres-secrets
+            - secretRef:
+                name: backstage-secrets
+          env:
+            - name: POSTGRES_HOST
+              value: "postgres"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_USER
+              value: "backstage"
+            - name: POSTGRES_PASSWORD
+              value: "hunter2"
+            - name: POSTGRES_DB
+              value: "backstage"
+            - name: BACKEND_SECRET
+              value: "sre-backstage-secret-key-1234567890"
+            - name: NODE_ENV
+              value: "production"
+            - name: APP_CONFIG_app_baseUrl
+              value: "https://backstage.lab.example.com"
+            - name: APP_CONFIG_backend_baseUrl
+              value: "https://backstage.lab.example.com"
+            - name: APP_CONFIG_backend_cors_origin
+              value: "https://backstage.lab.example.com"
+          volumeMounts:
+            - name: app-config-volume
+              mountPath: /app/app-config.yaml
+              subPath: app-config.yaml
+            - name: app-config-volume
+              mountPath: /app/app-config.production.yaml
+              subPath: app-config.yaml
+            - name: app-config-volume
+              mountPath: /opt/app-root/src/app-config.yaml
+              subPath: app-config.yaml
+            - name: app-config-volume
+              mountPath: /opt/app-root/src/app-config.production.yaml
+              subPath: app-config.yaml
+            - name: catalog-info-volume
+              mountPath: /app/catalog-info.yaml
+              subPath: catalog-info.yaml
+            - name: catalog-info-volume
+              mountPath: /opt/app-root/src/catalog-info.yaml
+              subPath: catalog-info.yaml
+      volumes:
+        - name: app-config-volume
+          configMap:
+            name: app-config
+        - name: catalog-info-volume
+          configMap:
+            name: backstage-catalog
+
+

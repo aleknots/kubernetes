@@ -1,0 +1,141 @@
+# Módulo 13: Keycloak em modo desenvolvimento, com um realm "lab" importado na subida.
+# Aplicar: kubectl apply -f labs/keycloak/keycloak.yaml    Console: http://keycloak.localhost:8080
+# Senhas de LAB.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keycloak
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: keycloak-admin
+  namespace: keycloak
+type: kubernetes.io/basic-auth
+stringData:
+  username: admin
+  password: Lab-Keycloak-123
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: realm-lab
+  namespace: keycloak
+data:
+  lab-realm.json: |
+    {
+      "realm": "lab",
+      "enabled": true,
+      "displayName": "Laboratório SRE",
+      "accessTokenLifespan": 300,
+      "roles": { "realm": [ { "name": "leitor" }, { "name": "operador" } ] },
+      "groups": [
+        { "name": "sre", "realmRoles": ["operador"] },
+        { "name": "suporte-n1", "realmRoles": ["leitor"] }
+      ],
+      "users": [
+        {
+          "username": "estudante", "enabled": true, "email": "estudante@lab.example.com",
+          "emailVerified": true, "firstName": "Estudante", "lastName": "SRE",
+          "credentials": [ { "type": "password", "value": "Lab-Estudante-123", "temporary": false } ],
+          "groups": ["sre"]
+        }
+      ],
+      "clients": [
+        {
+          "clientId": "app-web",
+          "name": "App web do laboratório",
+          "enabled": true,
+          "publicClient": false,
+          "secret": "Lab-Client-Secret-123",
+          "standardFlowEnabled": true,
+          "directAccessGrantsEnabled": true,
+          "serviceAccountsEnabled": true,
+          "redirectUris": ["http://localhost:8000/*"],
+          "protocolMappers": [
+            {
+              "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+              "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true", "id.token.claim": "true" }
+            }
+          ]
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: keycloak }
+  template:
+    metadata:
+      labels: { app: keycloak }
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.2
+          args: ["start-dev", "--import-realm"]
+          env:
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom: { secretKeyRef: { name: keycloak-admin, key: username } }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: keycloak-admin, key: password } }
+            - name: KC_HOSTNAME
+              value: http://keycloak.localhost:8080   # endereço público usado nos tokens (issuer)
+            - name: KC_HTTP_ENABLED
+              value: "true"
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: JAVA_OPTS_KC_HEAP
+              value: "-Xms256m -Xmx512m"
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9000
+              name: management
+          readinessProbe:
+            httpGet: { path: /health/ready, port: management }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 900Mi }
+          volumeMounts:
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+      volumes:
+        - name: realm
+          configMap: { name: realm-lab }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  selector: { app: keycloak }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  rules:
+    - host: keycloak.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port: { name: http }

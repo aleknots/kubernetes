@@ -1,0 +1,14 @@
+# EXERCÍCIO (módulo F1): este YAML é válido como YAML, mas o Kubernetes recusa.
+# Tente aplicar e leia o erro:
+#   kubectl apply --dry-run=server -f exemplos/configmap-com-erro.yaml
+# Dica: em um ConfigMap, todo valor de "data" precisa ser TEXTO (string).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: exemplo-tipos
+  namespace: default
+data:
+  AMBIENTE: DEV # texto: ok
+  PORTA: 8080 # número: o Kubernetes recusa
+  DEBUG: true # booleano: o Kubernetes recusa
+  VERSAO: "1.10" # entre aspas: continua "1.10" (sem aspas viraria o número 1.1)

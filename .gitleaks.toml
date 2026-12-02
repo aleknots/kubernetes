@@ -1,0 +1,34 @@
+# Configuração do gitleaks (detector de segredos) para este repo.
+# Usa as regras padrão e só libera o que é comprovadamente falso positivo.
+# Rodar local:  docker run --rm -v "$PWD":/repo zricethezav/gitleaks:v8.28.0 git /repo
+title = "kubernetes-labs"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders documentados e exemplos de laboratório"
+# Placeholders em base64 que o CI substitui pelos GitHub Secrets (backstage/secrets/).
+regexes = [
+  '''VG9rZW5Ub2tlblRva2VuVG9rZW5NYWxrb3ZpY2hUb2tlbg==''', # "TokenTokenToken..."
+  '''U0VVX0NMSUVOVF9JRA==''',                           # "SEU_CLIENT_ID"
+  '''U0VVX0NMSUVOVF9TRUNSRVQ=''',                       # "SEU_CLIENT_SECRET"
+  '''REMOVIDO(_B64)?''',                                # valores apagados do histórico
+]
+# Linhas de exemplo de curl contra o próprio notebook (credenciais padrão do lab).
+[[allowlists]]
+description = "curl de laboratório em localhost"
+regexTarget = "line"
+regexes = ['''curl .*https?://localhost''']
+
+[[allowlists]]
+description = "Módulo 12: exemplos didáticos de Secret com valores fictícios (base64 e dockerconfigjson)"
+paths = ['''gitops-lab/labs/secrets-tls/01-secrets-tipos\.yaml''']
+
+[[allowlists]]
+description = "Placeholders e credenciais padrão de laboratório já documentadas"
+regexTarget = "match"
+regexes = [
+  '''Sua chave privada''',          # texto de exemplo no lugar do PEM (docker-mailserver)
+  '''aHVudGVyMg==|YmFja3N0YWdl''',  # "hunter2" / "backstage": senha de lab do Postgres
+]

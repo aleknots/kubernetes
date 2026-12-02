@@ -1,0 +1,55 @@
+name: GitOps Lab - Validação Helm & Kustomize
+
+# Roda só quando algo dentro de gitops-lab/ muda.
+# É o "CI" do GitOps: valida os manifestos ANTES de o Argo CD aplicá-los.
+on:
+  push:
+    paths: ['gitops-lab/**', '.github/workflows/gitops-lab-validate.yml']
+  pull_request:
+    paths: ['gitops-lab/**']
+
+jobs:
+  validar:
+    name: Lint e validação de schemas
+    runs-on: ubuntu-latest
+    env:
+      CRD_SCHEMAS: 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Helm
+        uses: azure/setup-helm@v4
+
+      - name: Instalar kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+
+      - name: helm lint + template + kubeconform
+        working-directory: gitops-lab/charts
+        run: |
+          for alvo in web-app:dev web-app:prd recall-web:preview recall-web:prod; do
+            chart="${alvo%%:*}"; env="${alvo##*:}"
+            echo "::group::$chart ($env)"
+            helm lint "$chart" -f "$chart/values-$env.yaml"
+            helm template "$chart-$env" "$chart" -n "$chart-$env" -f "$chart/values-$env.yaml" \
+              | kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS"
+            echo "::endgroup::"
+          done
+
+      - name: kustomize build + kubeconform
+        working-directory: gitops-lab
+        run: |
+          for dir in kustomize/web-app/overlays/* keda-demo plataforma/vault-config; do
+            echo "::group::$dir"
+            kubectl kustomize "$dir" \
+              | kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS"
+            echo "::endgroup::"
+          done
+
+      - name: Manifestos do Argo CD (Application, ApplicationSet, AppProject)
+        working-directory: gitops-lab
+        run: |
+          kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS" \
+            argocd/projeto-gitops-lab.yaml argocd/root-app.yaml argocd/apps/
