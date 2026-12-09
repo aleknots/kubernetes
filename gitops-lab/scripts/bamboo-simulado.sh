@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# bamboo-simulado.sh — imita o que o Atlassian Bamboo faz no cliente (módulo 09).
+# bamboo-simulado.sh: imita o que o Atlassian Bamboo faz no cliente (módulo 09).
 #
 #   build preview   -> "Build plan": gera a imagem, numera o build, envia ao registry
 #                      e faz COMMIT no Git trocando a tag (como o Bamboo do print:

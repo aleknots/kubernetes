@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# verificar-urls.sh — testa uma lista de URLs e compara com o código HTTP esperado.
+# verificar-urls.sh: testa uma lista de URLs e compara com o código HTTP esperado.
 # Script "gêmeo" de Verificar-Urls.ps1: mesma lógica, em Bash. Compare os dois!
 #
 # Uso:

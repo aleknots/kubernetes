@@ -1,4 +1,4 @@
-# F3 — Script Bash
+# F3: Script Bash
 
 **Objetivo:** ler e escrever scripts Bash simples, porque todo pipeline, container e servidor Linux usa Bash.
 

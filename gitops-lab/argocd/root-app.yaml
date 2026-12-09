@@ -1,4 +1,4 @@
-# APP OF APPS — a aplicação "raiz".
+# APP OF APPS: a aplicação "raiz".
 #
 # Ela não implanta nenhum pod. O que ela implanta são OUTRAS Applications:
 # cada arquivo YAML dentro de argocd/apps/ vira uma Application no Argo CD.

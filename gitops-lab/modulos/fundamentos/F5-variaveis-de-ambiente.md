@@ -1,4 +1,4 @@
-# F5 — Variáveis de ambiente
+# F5: Variáveis de ambiente
 
 **Objetivo:** entender como a mesma aplicação (a mesma imagem) se comporta diferente em DEV e PRD sem mudar uma linha de código.
 
@@ -13,12 +13,12 @@ Uma variável de ambiente é um par `NOME=valor` que o sistema operacional entre
 | Lugar | Como definir | Como ler |
 |---|---|---|
 | Terminal Linux (só nesta sessão) | `export AMBIENTE=DEV` | `echo "$AMBIENTE"`, `env`, `printenv AMBIENTE` |
-| Só para um comando | `AMBIENTE=DEV ./script.sh` | — |
-| Permanente no Linux | linha `export ...` no `~/.bashrc` ou `~/.zshrc` | — |
+| Só para um comando | `AMBIENTE=DEV ./script.sh` | - |
+| Permanente no Linux | linha `export ...` no `~/.bashrc` ou `~/.zshrc` | - |
 | PowerShell (sessão) | `$env:AMBIENTE = "DEV"` | `$env:AMBIENTE`, `Get-ChildItem env:` |
-| Permanente no Windows | `[Environment]::SetEnvironmentVariable("AMBIENTE","DEV","User")` | — |
+| Permanente no Windows | `[Environment]::SetEnvironmentVariable("AMBIENTE","DEV","User")` | - |
 | Arquivo `.env` | `AMBIENTE=DEV` (uma por linha) | `set -a; source .env; set +a` |
-| Dockerfile | `ENV AMBIENTE=LOCAL` (valor padrão da imagem) | — |
+| Dockerfile | `ENV AMBIENTE=LOCAL` (valor padrão da imagem) | - |
 | `docker run` | `-e AMBIENTE=DEV` ou `--env-file .env` | `docker exec <id> env` |
 | Kubernetes | `env:` no Deployment, ou `envFrom:` ConfigMap/Secret | `kubectl exec ... -- env` |
 | Pipeline (GitHub Actions, Bamboo) | Variáveis e *secrets* do projeto | `$NOME` no script |

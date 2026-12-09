@@ -1,4 +1,4 @@
-# F4 — Script PowerShell
+# F4: Script PowerShell
 
 **Objetivo:** usar PowerShell para automação, aproveitando o que você já sabe de Windows e AD, e saber traduzir para Bash.
 

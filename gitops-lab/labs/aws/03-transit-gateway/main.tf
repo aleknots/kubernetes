@@ -1,4 +1,4 @@
-# Módulo 16 — Duas VPCs (APP e DADOS) ligadas por um Transit Gateway (hub-and-spoke).
+# Módulo 16: Duas VPCs (APP e DADOS) ligadas por um Transit Gateway (hub-and-spoke).
 # Num cliente real, o mesmo TGW recebe a VPN ou o Direct Connect do datacenter.
 terraform {
   required_version = ">= 1.6"

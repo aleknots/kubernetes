@@ -10,7 +10,7 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# ESTÁGIO 1: "build" — prepara os arquivos. Nada daqui vai para a imagem final,
+# ESTÁGIO 1: "build": prepara os arquivos. Nada daqui vai para a imagem final,
 # a não ser o que copiarmos explicitamente no estágio 2 (multi-stage build).
 # Em Java seria aqui o "mvn package"; em Node, o "npm run build".
 # -----------------------------------------------------------------------------

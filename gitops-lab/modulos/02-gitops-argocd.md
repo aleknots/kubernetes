@@ -1,4 +1,4 @@
-# Módulo 2 — GitOps com Argo CD
+# Módulo 2: GitOps com Argo CD
 
 **Objetivo:** sentir na prática que o Git manda no cluster.
 

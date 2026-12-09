@@ -1,4 +1,4 @@
-# Módulo 16 — Site estático no S3 publicado pelo CloudFront (CDN), protegido por WAF,
+# Módulo 16: Site estático no S3 publicado pelo CloudFront (CDN), protegido por WAF,
 # com cabeçalhos de segurança (CSP, HSTS) e CORS aplicados na borda (ligue com o módulo 6).
 terraform {
   required_version = ">= 1.6"

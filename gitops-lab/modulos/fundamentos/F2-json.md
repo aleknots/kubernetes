@@ -1,4 +1,4 @@
-# F2 — JSON
+# F2: JSON
 
 **Objetivo:** entender JSON, o formato em que APIs, ferramentas de nuvem (AWS CLI, Azure CLI) e o próprio Kubernetes conversam.
 

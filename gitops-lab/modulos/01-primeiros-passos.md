@@ -1,4 +1,4 @@
-# Módulo 1 — Primeiros passos no cluster
+# Módulo 1: Primeiros passos no cluster
 
 **Objetivo:** se localizar no Kubernetes usando o que você já sabe de VMware.
 
@@ -13,7 +13,7 @@
 | Template + "manter N VMs ligadas" | Deployment | `kubectl get deploy -A` |
 | VIP do load balancer | Service | `kubectl get svc -A` |
 | Regra de publicação no proxy reverso | Ingress | `kubectl get ingress -A` |
-| Console do vCenter | Freelens / Argo CD UI | — |
+| Console do vCenter | Freelens / Argo CD UI | - |
 
 ## Exercícios
 

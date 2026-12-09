@@ -1,4 +1,4 @@
-# APPLICATIONSET — um GERADOR de Applications.
+# APPLICATIONSET: um GERADOR de Applications.
 #
 # O gerador "git directories" olha o Git e cria UMA Application para CADA pasta
 # que existir em gitops-lab/kustomize/web-app/overlays/*:

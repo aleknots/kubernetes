@@ -1,4 +1,4 @@
-# Módulo 9 — Simulando um ambiente corporativo (CI Bamboo + Argo CD manual + cofre)
+# Módulo 9: Simulando um ambiente corporativo (CI Bamboo + Argo CD manual + cofre)
 
 **Objetivo:** reproduzir no notebook o fluxo de deploy que aparece no Argo CD de clientes grandes, e praticar o dia a dia de operação: sync manual, diff, rollback, promoção e rotação de segredo.
 

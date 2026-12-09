@@ -1,4 +1,4 @@
-# Módulo 14 — A esteira na prática: Maven, Node, Nexus e SonarQube
+# Módulo 14: A esteira na prática: Maven, Node, Nexus e SonarQube
 
 **Objetivo:** fazer, no notebook, o caminho que o código percorre na empresa: **build** (Maven/Node) → **testes** → **análise de qualidade** (SonarQube, Quality Gate) → **artefato publicado** no repositório (Nexus). E entender como Jira, Bitbucket e Bamboo entram nessa história e como instalá-los localmente.
 

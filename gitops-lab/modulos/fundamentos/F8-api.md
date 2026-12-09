@@ -1,4 +1,4 @@
-# F8 — API
+# F8: API
 
 **Objetivo:** entender o que é uma API, ler a documentação de uma e chamá-la com `curl` e PowerShell, incluindo autenticação com token.
 
@@ -35,7 +35,7 @@ HTTP/1.1 201 Created                                         <- RESPOSTA: códig
 
 | Tipo | Como vai na requisição | Onde você vai ver |
 |---|---|---|
-| Nenhuma | — | APIs públicas (com limite de uso) |
+| Nenhuma | - | APIs públicas (com limite de uso) |
 | API key | Cabeçalho tipo `X-API-Key: abc123` | Serviços SaaS, APIs internas simples |
 | Basic | `Authorization: Basic <usuário:senha em base64>` | Sistemas legados, Jira/Bitbucket com token |
 | **Bearer token** | `Authorization: Bearer <token>` | Kubernetes, Argo CD, GitHub, Azure DevOps |

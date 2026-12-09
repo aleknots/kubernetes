@@ -1,4 +1,4 @@
-# Módulo 6 — HTTP, payload, CORS e CSP na prática
+# Módulo 6: HTTP, payload, CORS e CSP na prática
 
 **Objetivo:** gerar cada erro HTTP de propósito e ver os cabeçalhos de segurança funcionando.
 

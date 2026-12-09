@@ -1,5 +1,5 @@
 # ==============================================================================
-# cicd-lab — Stack de CI/CD local para WSL2
+# cicd-lab: Stack de CI/CD local para WSL2
 # Serviços:
 #   - postgres      : PostgreSQL 16 compartilhado (bitbucket, bamboo, sonarqube)
 #   - bitbucket     : Repositório Git (http://localhost:7990)

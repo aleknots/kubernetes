@@ -1,4 +1,4 @@
-# Módulo 11 — Bancos de dados: PostgreSQL, MySQL e MongoDB
+# Módulo 11: Bancos de dados: PostgreSQL, MySQL e MongoDB
 
 **Objetivo:** subir os três bancos mais comuns nos clientes, conectar, criar dados, fazer backup e restaurar, e entender quando cada um é usado.
 

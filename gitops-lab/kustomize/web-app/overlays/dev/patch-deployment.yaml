@@ -11,6 +11,6 @@ spec:
         - name: web
           env:
             - name: PODINFO_UI_MESSAGE
-              value: "[DEV] Kustomize — mude esta frase, faça commit e push!"
+              value: "[DEV] Kustomize: mude esta frase, faça commit e push!"
             - name: PODINFO_UI_COLOR
               value: "#6a1b9a" # roxo

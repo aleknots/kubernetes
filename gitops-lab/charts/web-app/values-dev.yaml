@@ -1,7 +1,7 @@
 # Valores de DEV: só o que é diferente do values.yaml padrão.
 app:
   environment: DEV
-  message: "Helm — mude esta frase, faça commit e push!"
+  message: "Helm: mude esta frase, faça commit e push!"
   color: "#1565c0" # azul
 
 ingress:

@@ -1,4 +1,4 @@
-# Módulo 7 — KEDA (e o que o Karpenter faz na AWS)
+# Módulo 7: KEDA (e o que o Karpenter faz na AWS)
 
 **Objetivo:** escalar uma aplicação por evento/horário, inclusive até zero.
 

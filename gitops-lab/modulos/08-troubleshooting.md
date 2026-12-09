@@ -1,4 +1,4 @@
-# Módulo 8 — Troubleshooting
+# Módulo 8: Troubleshooting
 
 **Regra geral:** de fora para dentro. Argo CD → Kubernetes → Pod → Aplicação.
 

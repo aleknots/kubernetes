@@ -1,4 +1,4 @@
-# F9 — O que é "endpoint" (em DevOps e SRE)
+# F9: O que é "endpoint" (em DevOps e SRE)
 
 **Objetivo:** entender os vários sentidos da palavra *endpoint*, que aparece em quase toda conversa de DevOps/SRE, e ver cada um funcionando no cluster.
 

@@ -1,4 +1,4 @@
-# F7 — O que é "build" (em todos os sentidos)
+# F7: O que é "build" (em todos os sentidos)
 
 **Objetivo:** entender por que a palavra "build" aparece em tanto lugar e o que ela significa em cada um.
 
@@ -16,7 +16,7 @@ Repetível é a palavra-chave: o mesmo código, buildado duas vezes, deve gerar 
 | "Buildar o front" | Empacotar e otimizar JS/CSS | `src/` → `dist/` | Node + npm (`npm run build`) |
 | "**Buildar a imagem**" | Gerar imagem de container | `Dockerfile` + arquivos → imagem | `docker build`, Buildah, Kaniko |
 | "**O build quebrou**" / "build #152" | Uma **execução** da pipeline de CI | commit → relatório verde/vermelho | Bamboo, Jenkins, GitHub Actions |
-| "Qual o número do build?" | Identificador único de uma execução | — | `152`, ou a versão `1.4.0+152` |
+| "Qual o número do build?" | Identificador único de uma execução | - | `152`, ou a versão `1.4.0+152` |
 | "Pegar o **artefato** do build" | O arquivo gerado, guardado para o deploy | `.jar`, imagem, `.tgz` | Nexus, Artifactory, ECR, GHCR |
 | "Renderizar / empacotar o chart" | Gerar YAML final ou pacote Helm | chart → YAML / `.tgz` | `helm template`, `helm package`, `kubectl kustomize` |
 | "Build da infra" (menos comum) | Gerar e aplicar infraestrutura como código | `.tf` → plano → recursos | Terraform (`plan` / `apply`) |
@@ -48,7 +48,7 @@ flowchart LR
 
 ## Exercícios
 
-**1. Build de código (Java com Maven), sem instalar Java** — usando um container como "servidor de build":
+**1. Build de código (Java com Maven), sem instalar Java**: usando um container como "servidor de build":
 
 ```bash
 mkdir -p ~/build-java/src/main/java && cd ~/build-java

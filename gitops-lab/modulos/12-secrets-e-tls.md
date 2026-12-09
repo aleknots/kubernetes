@@ -1,8 +1,8 @@
-# Módulo 12 — Secrets (Opaque, base64 e cia.) e SSL/TLS
+# Módulo 12: Secrets (Opaque, base64 e cia.) e SSL/TLS
 
 **Objetivo:** entender o que um Secret do Kubernetes protege (e o que **não** protege), conhecer os tipos de Secret, e publicar uma app em HTTPS com uma CA interna emitida pelo **cert-manager**.
 
-## Parte 1 — base64 não é criptografia
+## Parte 1: base64 não é criptografia
 
 Um Secret guarda os valores em **base64**. Base64 é só uma **codificação** (troca o formato para caber em texto), não uma **criptografia** (que exige uma chave para abrir). Qualquer pessoa que leia o YAML decodifica em um segundo:
 
@@ -23,7 +23,7 @@ Então, o que protege um Secret de verdade?
 2. **Criptografia em repouso no etcd:** no EKS/AKS, ligada com KMS / Key Vault; no k3s, `--secrets-encryption`.
 3. **Não guardar o Secret no Git:** use um cofre (Vault, módulo 9; AWS Secrets Manager; Infisical) ou o **Sealed Secrets**/**SOPS**, que guardam no Git uma versão criptografada.
 
-## Parte 2 — Os tipos de Secret
+## Parte 2: Os tipos de Secret
 
 | `type` | Para quê | Chaves obrigatórias |
 |---|---|---|
@@ -52,7 +52,7 @@ kubectl -n tls-lab create secret generic tls-incompleto --type=kubernetes.io/tls
 # error: ... data[tls.key]: Required value
 ```
 
-## Parte 3 — SSL/TLS em uma página
+## Parte 3: SSL/TLS em uma página
 
 **TLS** (o nome novo do SSL; "SSL" ficou como apelido) faz duas coisas: **criptografa** o tráfego e **prova a identidade** do servidor com um **certificado**.
 
@@ -68,7 +68,7 @@ kubectl -n tls-lab create secret generic tls-incompleto --type=kubernetes.io/tls
 | `certificate is valid for X, not Y` | O nome acessado não está no SAN do certificado |
 | `handshake failure` / `protocol version` | Cliente e servidor não têm versão TLS ou cifra em comum (TLS 1.0/1.1 foram desligados) |
 
-## Parte 4 — HTTPS no lab com cert-manager
+## Parte 4: HTTPS no lab com cert-manager
 
 O **cert-manager** emite e renova certificados dentro do cluster, a partir de um *Issuer* (Let's Encrypt, uma CA interna, Vault, ACM PCA). Aqui montamos uma **CA interna** como a de uma empresa.
 

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Bamboo YAML Specs (v2) — Esteira completa da demo-app
+# Bamboo YAML Specs (v2): Esteira completa da demo-app
 # Fluxo:
 #   1. Test & Quality : pytest + cobertura XML + envio ao SonarQube
 #   2. Build & Push   : build da imagem Docker + push para o Sonatype Nexus (:5000)

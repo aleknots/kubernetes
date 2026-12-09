@@ -1,4 +1,4 @@
-# Módulo 4 — Kustomize (e Helm x Kustomize)
+# Módulo 4: Kustomize (e Helm x Kustomize)
 
 **Objetivo:** fazer a mesma coisa do módulo 3 sem templates, e decidir quando usar cada um.
 

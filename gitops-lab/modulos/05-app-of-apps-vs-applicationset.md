@@ -1,4 +1,4 @@
-# Módulo 5 — App of Apps x ApplicationSet
+# Módulo 5: App of Apps x ApplicationSet
 
 **Objetivo:** usar os dois padrões e saber escolher.
 

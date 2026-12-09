@@ -1,4 +1,4 @@
-# Módulo 15 — Plataformas de gestão: Rancher e KubeSphere
+# Módulo 15: Plataformas de gestão: Rancher e KubeSphere
 
 **Objetivo:** entender o que uma "plataforma de gestão de Kubernetes" acrescenta ao cluster puro, subir o **Rancher** no notebook e importar o cluster do lab, e saber onde o **KubeSphere** se encaixa.
 

@@ -1,4 +1,4 @@
-# F6 — Dockerfile
+# F6: Dockerfile
 
 **Objetivo:** escrever um Dockerfile, gerar uma imagem, rodar como container e levar para o Kubernetes.
 
@@ -11,7 +11,7 @@
 | **Container** | VM ligada a partir do template | Imagem em execução (um processo isolado) |
 | **Registry** (Docker Hub, GHCR, Nexus, ECR) | Biblioteca de conteúdo | Onde as imagens ficam guardadas e versionadas |
 | **Tag** (`site-estudo:1.0`) | Versão do template | Nome + versão da imagem |
-| **Camada (layer)** | — | Cada instrução gera uma camada; camadas iguais são reaproveitadas (cache) |
+| **Camada (layer)** | - | Cada instrução gera uma camada; camadas iguais são reaproveitadas (cache) |
 
 Diferença essencial: o container **não tem sistema operacional próprio**. Ele usa o kernel do host. Por isso sobe em milissegundos e ocupa megabytes, não gigabytes.
 

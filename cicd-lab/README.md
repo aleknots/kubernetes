@@ -1,4 +1,4 @@
-# cicd-lab — Esteira CI/CD Completa no WSL2
+# cicd-lab: Esteira CI/CD Completa no WSL2
 
 ![WSL2](https://img.shields.io/badge/WSL2-Ubuntu-E95420?logo=ubuntu&logoColor=white)
 ![Bitbucket](https://img.shields.io/badge/Bitbucket-Git-0052CC?logo=bitbucket&logoColor=white)
@@ -150,7 +150,7 @@ Isso cria o projeto `DEMO` e o repositório `demo-app` no Bitbucket, envia `app/
 
 Você pode rodar a esteira de duas formas:
 
-### Forma A — Direto pelo Bamboo (esteira real)
+### Forma A: Direto pelo Bamboo (esteira real)
 
 1. No Bamboo, conecte o repositório `http://bitbucket:7990/scm/demo/demo-app.git` em **Linked Repositories** e habilite **Bamboo Specs** (ou importe `bamboo-specs/bamboo.yaml`).
 2. Configure as **Plan Variables** no plano `DEMO-APP`:
@@ -165,7 +165,7 @@ Você pode rodar a esteira de duas formas:
    - **Stage 3**: `yq` atualiza `gitops/demo-app/overlays/dev/kustomization.yaml` e faz push no Bitbucket;
    - **Argo CD**: detecta o commit em até 30s e atualiza http://demo-app-dev.localhost:8090 automaticamente!
 
-### Forma B — Simulação imediata pelo script CLI (útil para testar antes/sem o Bamboo)
+### Forma B: Simulação imediata pelo script CLI (útil para testar antes/sem o Bamboo)
 
 ```bash
 # 1. Roda pytest -> SonarQube -> Docker build/push no Nexus -> commit GitOps DEV no Bitbucket

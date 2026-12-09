@@ -1,4 +1,4 @@
-# Módulo 10 — Azure DevOps
+# Módulo 10: Azure DevOps
 
 **Objetivo:** entender o Azure DevOps, compará-lo com o que você já viu (Bamboo, Jira, Bitbucket, Nexus) e trocar o "Bamboo simulado" do módulo 9 por um pipeline de verdade no Azure DevOps, com aprovação antes de produção.
 

@@ -22,7 +22,7 @@ sonar() { # $1 = pasta, demais = propriedades extras
 }
 
 if [[ "$ALVO" == java || "$ALVO" == all ]]; then
-  info "Java (Maven) — versão $VERSAO"
+  info "Java (Maven): versão $VERSAO"
   # O Maven só usa proxy declarado no settings.xml (variáveis de ambiente e -Dhttps.proxyHost não valem para downloads)
   PROXIES=""
   if [[ -n "$PROXY" ]]; then
@@ -54,7 +54,7 @@ EOF
 fi
 
 if [[ "$ALVO" == node || "$ALVO" == all ]]; then
-  info "Node.js (npm) — versão $VERSAO"
+  info "Node.js (npm): versão $VERSAO"
   AUTH="$(printf 'admin:%s' "$NEXUS_PASS" | base64 -w0)"
   docker run --rm "${DOCKER_NET_ARGS[@]}" "${CA_ARGS[@]}" "${DOCKER_PROXY_ARGS[@]}" \
     -e NODE_EXTRA_CA_CERTS=/tmp/ca-empresa.crt -v "$LAB_DIR/app-node:/app" -w /app node:24-alpine sh -c '

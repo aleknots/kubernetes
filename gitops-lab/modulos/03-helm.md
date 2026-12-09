@@ -1,4 +1,4 @@
-# Módulo 3 — Helm
+# Módulo 3: Helm
 
 **Objetivo:** entender um chart por dentro e usar o mesmo chart em vários ambientes.
 

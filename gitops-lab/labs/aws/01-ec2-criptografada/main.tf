@@ -1,4 +1,4 @@
-# Módulo 16 — EC2 com disco criptografado por uma chave KMS própria (CMK), e criptografia EBS por padrão na conta.
+# Módulo 16: EC2 com disco criptografado por uma chave KMS própria (CMK), e criptografia EBS por padrão na conta.
 # terraform init && terraform plan    (apply cria recursos com custo: destrua no mesmo dia)
 terraform {
   required_version = ">= 1.6"

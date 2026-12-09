@@ -1,5 +1,5 @@
 # ==============================================================================
-# Cluster k3d do cicd-lab — conectado à rede Docker 'cicd-net'
+# Cluster k3d do cicd-lab: conectado à rede Docker 'cicd-net'
 #
 # Por que compartilhar a rede 'cicd-net'?
 #   - O Argo CD (dentro do k3d) clona direto do Bitbucket em http://bitbucket:7990

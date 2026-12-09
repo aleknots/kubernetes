@@ -1,4 +1,4 @@
-# gitops-lab — Laboratório GitOps no seu notebook
+# gitops-lab: Laboratório GitOps no seu notebook
 
 ![k3d](https://img.shields.io/badge/k3d-v5.9-0075A8)
 ![Argo CD](https://img.shields.io/badge/Argo%20CD-v3.5-EF6C00?logo=argo&logoColor=white)
@@ -69,7 +69,7 @@ Endereços `*.localhost` apontam para o seu próprio notebook automaticamente; n
 
 Siga na ordem. Cada módulo tem teoria curta, comparação com o mundo de infra (VMware, AD, datacenter) e exercícios.
 
-### Trilha 0 — Fundamentos
+### Trilha 0: Fundamentos
 
 A base de tudo o que vem depois. F1 a F4 não precisam do cluster; F5 a F7 usam Docker; F8 e F9 usam o cluster.
 
@@ -85,7 +85,7 @@ A base de tudo o que vem depois. F1 a F4 não precisam do cluster; F5 a F7 usam 
 | F8 | [API](modulos/fundamentos/F8-api.md) | REST, métodos, Bearer token/JWT, OpenAPI; chamadas reais às APIs do Kubernetes, Argo CD e GitHub |
 | F9 | [Endpoint](modulos/fundamentos/F9-endpoint.md) | Os sentidos da palavra: rota de API, `/healthz` e `/metrics`, EndpointSlice do Service, VPC Endpoint |
 
-### Trilha 1 — Kubernetes e GitOps
+### Trilha 1: Kubernetes e GitOps
 
 | # | Módulo | Você vai aprender |
 |---|---|---|
@@ -100,7 +100,7 @@ A base de tudo o que vem depois. F1 a F4 não precisam do cluster; F5 a F7 usam 
 | 9 | [Ambiente corporativo](modulos/09-ambiente-corporativo.md) | CI "Bamboo" fazendo commit da tag, branch por ambiente, sync manual, rollback, promoção, cofre de segredos com CSI Driver e rotação |
 | 10 | [Azure DevOps](modulos/10-azure-devops.md) | Boards, Repos, Pipelines e Artifacts; pipeline YAML com agente próprio e aprovação antes de produção |
 
-### Trilha 2 — Ferramentas do dia a dia na empresa
+### Trilha 2: Ferramentas do dia a dia na empresa
 
 Módulos independentes: cada um sobe o que precisa (pasta `labs/`) e explica como limpar.
 
@@ -111,7 +111,7 @@ Módulos independentes: cada um sobe o que precisa (pasta `labs/`) e explica com
 | 13 | [Keycloak e SSO](modulos/13-keycloak-sso.md) | Realm, client, usuários e grupos como código; tokens OIDC; ler o JWT; como Argo CD e Grafana usam | Cluster | ~700 MB |
 | 14 | [Esteira: Maven, Node, Nexus e SonarQube](modulos/14-esteira-nexus-sonarqube.md) | Build, testes, cobertura, Quality Gate e publicação de `.jar` e pacote npm no Nexus; Jira/Bitbucket/Bamboo locais | Docker Compose | ~3 GB (pare o cluster) |
 | 15 | [Rancher e KubeSphere](modulos/15-rancher-e-kubesphere.md) | Plataforma de gestão multi-cluster; importar o cluster do lab no Rancher | Docker + cluster | ~1,5 GB |
-| 16 | [AWS: rede e segurança](modulos/16-aws-rede-e-seguranca.md) | EC2 criptografada com KMS, CloudFront + WAF, Transit Gateway, Direct Connect, SD-WAN e Bedrock, em Terraform | Conta AWS (ou só `validate`) | — |
+| 16 | [AWS: rede e segurança](modulos/16-aws-rede-e-seguranca.md) | EC2 criptografada com KMS, CloudFront + WAF, Transit Gateway, Direct Connect, SD-WAN e Bedrock, em Terraform | Conta AWS (ou só `validate`) | - |
 | 17 | [App de teste: tela de sucesso e de erro](modulos/17-app-de-teste-sucesso-e-erro.md) | App própria (4 variantes por Kustomize) que mostra "Parabéns" ou uma tela de erro genérica com código de suporte; quebrar o banco, a senha e a rede e achar a causa no log; liveness x readiness | Cluster + módulo 11 | ~200 MB |
 
 ## Estrutura

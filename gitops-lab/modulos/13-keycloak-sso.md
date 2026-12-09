@@ -1,4 +1,4 @@
-# Módulo 13 — Keycloak: SSO, OIDC e tokens
+# Módulo 13: Keycloak: SSO, OIDC e tokens
 
 **Objetivo:** subir um Keycloak com um realm pronto, obter tokens pelos fluxos mais usados, ler o JWT e entender como Argo CD, Grafana, Backstage e APIs usam o Keycloak para login único (SSO).
 

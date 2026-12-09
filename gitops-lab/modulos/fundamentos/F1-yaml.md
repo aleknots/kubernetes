@@ -1,4 +1,4 @@
-# F1 — YAML
+# F1: YAML
 
 **Objetivo:** ler e escrever YAML sem medo, porque 90% do trabalho em Kubernetes, Argo CD, Helm, Ansible e pipelines é YAML.
 
@@ -30,12 +30,12 @@ servidor:
 
 | Escrito assim | Vira | Cuidado |
 |---|---|---|
-| `nome: DEV` | texto | — |
-| `cpu: 4` | número | — |
+| `nome: DEV` | texto | - |
+| `cpu: 4` | número | - |
 | `ativo: true` | booleano | `yes`, `on`, `no` podem virar booleano em parsers antigos (YAML 1.1). Na dúvida, aspas. |
 | `versao: 1.10` | número **1.1** | Versões sempre entre aspas: `"1.10"` |
 | `porta: "8080"` | texto | Aspas forçam texto |
-| `vazio: null` ou `vazio:` | nulo | — |
+| `vazio: null` ou `vazio:` | nulo | - |
 | `texto: \|` + linhas | texto de várias linhas | `\|` mantém as quebras; `>` junta tudo numa linha |
 
 ## As 4 regras que mais quebram YAML

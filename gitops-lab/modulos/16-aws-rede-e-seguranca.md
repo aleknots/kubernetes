@@ -1,4 +1,4 @@
-# Módulo 16 — AWS: EC2 criptografada, CloudFront + WAF, Transit Gateway, Direct Connect, SD-WAN e Bedrock
+# Módulo 16: AWS: EC2 criptografada, CloudFront + WAF, Transit Gateway, Direct Connect, SD-WAN e Bedrock
 
 **Objetivo:** transformar em código (Terraform) os serviços de rede e segurança da AWS que aparecem nos clientes, ler e validar sem gastar nada, e aplicar só quando quiser praticar na sua conta (destruindo no mesmo dia).
 

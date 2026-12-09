@@ -1,4 +1,4 @@
-# Módulo 17 — App de teste: tela de sucesso e tela de erro
+# Módulo 17: App de teste: tela de sucesso e tela de erro
 
 **Objetivo:** subir uma aplicação de teste que, como a `app-banner` do [kustomize-env-demo](../../kustomize-env-demo/README.md), mostra uma mensagem grande na tela, mas que depende de um **banco de dados de verdade**. Depois, quebrar a integração de quatro jeitos e praticar o que o SRE faz: o usuário vê só uma mensagem genérica, e você acha a causa no log pelo **código de suporte**.
 
@@ -143,7 +143,7 @@ Com o banco fora, o pod sai do Service (EndpointSlice vazio, [F9](fundamentos/F9
 |---|---|---|
 | **Liveness** | O processo responde (senão: reiniciar) | Banco, APIs externas: reiniciar a app não conserta o banco |
 | **Readiness** | A app consegue atender (aqueceu, carregou config) | Dependências compartilhadas por todas as réplicas |
-| **Monitoramento** (Prometheus, *synthetic*) | A jornada completa, com banco | — |
+| **Monitoramento** (Prometheus, *synthetic*) | A jornada completa, com banco | - |
 
 Desfaça: `kubectl apply -k labs/app-status/k8s/overlays/postgres` e `kubectl -n bancos scale statefulset postgres --replicas=1`.
 
