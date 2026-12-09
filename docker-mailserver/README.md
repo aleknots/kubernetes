@@ -1,6 +1,6 @@
 # Deployment do Docker Mailserver no Kubernetes (Oracle Cloud - OCI)
 
-Este repositório contém o deployment completo e pronto para produção do **Docker Mailserver** (`setup.mailserver.tech`) no cluster Kubernetes da Oracle Cloud (OCI OKE), configurado para um domínio customizado (ex: **`seu-dominio.com.br`**) e endereço de e-mail (ex: **`contato@seu-dominio.com.br`**).
+Este repositório contém o deployment completo e pronto para produção do **Docker Mailserver** (`setup.mailserver.tech`) no cluster Kubernetes da Oracle Cloud criado pelo repositório [aleknots/oci](https://github.com/aleknots/oci): **1 VM ARM Always Free** (`srv-k8s-01`, 2 OCPUs / 12 GB) rodando **kind** com 1 control plane e 2 workers. Está configurado para um domínio customizado (ex: **`seu-dominio.com.br`**) e endereço de e-mail (ex: **`contato@seu-dominio.com.br`**).
 
 ---
 
@@ -19,7 +19,7 @@ graph TD
     end
 
     subgraph "Infraestrutura Kubernetes (OCI Free Tier)"
-        G["Docker Mailserver K8s Pod"] -->|Persistência hostPath| H["/var/lib/docker-mailserver no Nó OCI"]
+        G["Docker Mailserver K8s Pod<br/>(worker do kind)"] -->|Persistência hostPath| H["/var/lib/docker-mailserver<br/>na VM srv-k8s-01"]
         G -->|CI/CD Automatizado| I["GitHub Actions Workflows"]
     end
 ```
@@ -28,13 +28,14 @@ graph TD
 - **Namespace**: `mailserver`
 - **Domínio Principal**: `seu-dominio.com.br`
 - **FQDN do Servidor**: `mail.seu-dominio.com.br`
-- **Armazenamento**: Volume `hostPath` montado em `/var/lib/docker-mailserver` no nó do servidor, utilizando `subPath` para organizar:
+- **Armazenamento**: Volume `hostPath` em `/var/lib/docker-mailserver`. No cluster kind, os workers montam esse diretório da VM `srv-k8s-01` no mesmo caminho (`kind_host_mounts` do repo `oci`), então os dados sobrevivem à recriação do cluster. Usa `subPath` para organizar:
   - `mail/` (`/var/mail`): Mensagens e caixas de entrada.
   - `state/` (`/var/mail-state`): Chaves DKIM, bancos de dados e estados do serviço.
   - `config/` (`/tmp/docker-mailserver`): Contas de e-mail e aliases configurados.
 - **Segurança SSL/TLS**: Configurado com `SSL_TYPE: snakeoil` para boot automático instantâneo (com suporte a certificados customizados Let's Encrypt / Cert-Manager).
 - **Rede**: Service `ClusterIP` integrado com túnel ou roteamento interno.
 - **Recursos**: Otimizado com `ENABLE_CLAMAV=0` para baixo consumo de RAM (~300MB), ideal para a cota **OCI Free Tier**.
+- **Arquitetura**: o nó é **arm64** (Ampere A1); a imagem do Docker Mailserver precisa da variante `linux/arm64`.
 
 ---
 
@@ -43,7 +44,7 @@ graph TD
 A implantação é totalmente automatizada via GitHub Actions pelo arquivo [`.github/workflows/deploy-docker-mailserver.yml`](../.github/workflows/deploy-docker-mailserver.yml).
 
 Toda vez que arquivos na pasta `docker-mailserver/` forem alterados e enviados via `git push origin main`, a pipeline:
-1. Conecta-se ao cluster OCI via túnel SSH no Bastion Host.
+1. Conecta-se ao cluster OCI via túnel SSH no Bastion Host (`-L 6443:10.0.2.11:6443`; secrets `KUBECONFIG`, `BASTION_HOST` e `SSH_PRIVATE_KEY`, veja o [README principal](../README.md#cluster-na-oracle-cloud-usado-pelos-deploys-automáticos)).
 2. Injeta as credenciais de SMTP Relay (se configuradas nos Secrets do GitHub).
 3. Aplica os manifestos via `kubectl apply -k docker-mailserver/` e valida a prontidão do Pod.
 
@@ -161,7 +162,7 @@ Para enviar e receber e-mails da sua caixa customizada diretamente na interface 
 
 ### 🔴 Erro: `0/3 nodes available: unbound immediate PersistentVolumeClaims` / Pod em `Pending`
 - **Causa**: O cluster Kubernetes não possui uma StorageClass ativada.
-- **Solução**: O manifesto utiliza volume do tipo `hostPath` montado em `/var/lib/docker-mailserver` no nó do servidor, dispensando a necessidade de StorageClasses.
+- **Solução**: O manifesto utiliza volume do tipo `hostPath` em `/var/lib/docker-mailserver`, dispensando StorageClasses. No kind, confirme que o diretório está em `kind_host_mounts` do repo `oci` (padrão) para os dados ficarem na VM.
 
 ---
 

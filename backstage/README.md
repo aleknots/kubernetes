@@ -53,7 +53,7 @@ A aplicação **NÃO exige acesso SSH nem a presença de manifestos dentro da VM
 
 ### 1. Automática via GitHub Actions (Recomendado)
 A cada `git push origin main` na pasta `backstage/`, o workflow [`.github/workflows/deploy-backstage.yml`](../.github/workflows/deploy-backstage.yml):
-1. Conecta ao cluster OCI via túnel SSH no Bastion Host.
+1. Conecta ao cluster OCI via túnel SSH no Bastion Host (`-L 6443:10.0.2.11:6443`). Cluster: **1 VM ARM** com **kind** (1 control plane + 2 workers) criado pelo repo [aleknots/oci](https://github.com/aleknots/oci); secrets em [README principal](../README.md#cluster-na-oracle-cloud-usado-pelos-deploys-automáticos).
 2. Injeta credenciais de Secrets configurados no GitHub.
 3. Aplica todos os manifestos e aguarda a prontidão dos Pods.
 
@@ -74,7 +74,8 @@ kubectl apply -f backstage/backstage/
 
 ## Pré-requisitos
 
-- Cluster Kubernetes ativo.
+- Cluster Kubernetes ativo. No cluster da OCI (arm64), as imagens precisam ter variante `linux/arm64`: confira a do Backstage (`iocanel/backstage:latest`) e, se não houver, use uma imagem própria multi-arch.
+- No kind da OCI, `/mnt/data` (PV do PostgreSQL) é um diretório da VM montado nos workers: os dados sobrevivem à recriação do cluster.
 - `kubectl` configurado apontando para o cluster alvo.
 - Permissões para criar `Namespace`, `PersistentVolume`, `PersistentVolumeClaim`, `Deployment`, `Service`, `ConfigMap` e `Secret`.
 - Caminho `/mnt/data` disponível no nó que executará o PostgreSQL.

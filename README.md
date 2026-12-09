@@ -21,8 +21,30 @@ Labs práticos de Kubernetes: GitOps com Argo CD, Helm e Kustomize, uma esteira 
 | [kong+manager-oss/](kong+manager-oss/README.md) | Kong Gateway Community 3.8 + Kong Ingress Controller + **Kong Manager OSS** e site de demonstração | kind | 4 GB |
 | [kong+konga/](kong+konga/README.md) | Kong 3.4 legado + KIC + PostgreSQL + **Konga** e dois sites Nginx (público e admin com Basic Auth) | kind | 4 GB |
 | [backstage/](backstage/README.md) | Portal do Desenvolvedor Backstage + PostgreSQL no namespace `backstage` | qualquer cluster | 2 GB |
-| [docker-mailserver/](docker-mailserver/README.md) | Docker Mailserver no Kubernetes da OCI (Free Tier): relay de saída Brevo, recebimento via Cloudflare Email Routing, SPF/DKIM/DMARC e deploy pelo GitHub Actions via Bastion | cluster OCI | 1 GB |
+| [docker-mailserver/](docker-mailserver/README.md) | Docker Mailserver no Kubernetes da OCI (Free Tier): relay de saída Brevo, recebimento via Cloudflare Email Routing, SPF/DKIM/DMARC e deploy pelo GitHub Actions via Bastion | cluster OCI (kind, 1 VM ARM) | 1 GB |
 | [sre-portfolio/](sre-portfolio/README.md) | Site estático em Nginx com Deployment/Service e cadastro no Backstage | qualquer cluster | 64 MiB |
+
+## Cluster na Oracle Cloud (usado pelos deploys automáticos)
+
+`docker-mailserver`, `backstage` e `sre-portfolio` são implantados pelo GitHub Actions no cluster criado pelo repositório [aleknots/oci](https://github.com/aleknots/oci) (Always Free):
+
+| Item | Valor |
+| :--- | :--- |
+| VM | **1 VM ARM** `srv-k8s-01` (`VM.Standard.A1.Flex`, 2 OCPUs / 12 GB), sub-rede privada `10.0.2.11` |
+| Kubernetes | **kind** dentro da VM: `lab-control-plane` + `lab-worker` + `lab-worker2` (containers; workers com label `node-group=apps`) |
+| API | `10.0.2.11:6443`, acessível só pelo Bastion (`srv-bst-01`, IP público) |
+| Arquitetura | **arm64**: as imagens dos deploys precisam ter variante `linux/arm64` |
+| Volumes `hostPath` | `/var/lib/docker-mailserver` e `/mnt/data` da VM são montados nos workers (sobrevivem à recriação do cluster) |
+
+Os workflows abrem o túnel `ssh -L 6443:10.0.2.11:6443` pelo Bastion e usam estes secrets do repositório:
+
+| Secret | Conteúdo |
+| :--- | :--- |
+| `KUBECONFIG` | conteúdo de `~/.kube/config` de `srv-k8s-01` (`ssh -J opc@<IP_DO_BASTION> opc@10.0.2.11 'cat ~/.kube/config'`) |
+| `BASTION_HOST` | IP público do Bastion (output `bastion_public_ip` da pipeline do repo `oci`) |
+| `SSH_PRIVATE_KEY` | chave privada que forma par com o `SSH_PUBLIC_KEY` do repo `oci` |
+
+> Sempre que a `main-stack` do repo `oci` for recriada, o cluster ganha certificados novos (e o Bastion pode ganhar outro IP): atualize `KUBECONFIG` e `BASTION_HOST`.
 
 ## Início rápido (gitops-lab)
 
