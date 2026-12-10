@@ -39,8 +39,12 @@ free -h
 **3. Crie o `.env`** a partir do exemplo. É dele que o Docker Compose lê portas, imagens, senhas e memória das JVMs:
 
 ```bash
+ls -la            # o .env.example só aparece com -a
 cp .env.example .env
 ```
+
+> [!NOTE]
+> No Linux, arquivos que começam com ponto (`.env.example`, `.env`, `.gitignore`) são **ocultos**: o `ls` simples não mostra. Use `ls -a` ou `ls -la` para vê-los.
 
 Abra o `.env` e leia as variáveis. As senhas `admin123` e `*_lab_pass` são só para o lab local.
 
