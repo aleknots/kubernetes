@@ -75,6 +75,8 @@ wsl --shutdown
 
 ## Passo a Passo (Início Rápido)
 
+> **Quer aprender fazendo à mão?** O [passo a passo manual](PASSO-A-PASSO-MANUAL.md) sobe o mesmo lab sem os scripts: cada comando do Docker Compose, k3d, Helm e Git, e as telas do Nexus, Bitbucket e Argo CD, com a esteira rodada etapa por etapa.
+
 Entre na pasta do projeto no WSL2:
 
 ```bash
@@ -200,6 +202,7 @@ make promote TAG=v1.0.2
 ```text
 cicd-lab/
 ├── docker-compose.yml              # Postgres 16, Bitbucket, Bamboo, Bamboo Agent, SonarQube, Nexus 3
+├── PASSO-A-PASSO-MANUAL.md         # O mesmo lab sem scripts, comando por comando
 ├── .env.example                    # Portas, senhas e tuning JVM
 ├── Makefile                        # Atalhos de operação
 ├── postgres/init-dbs.sql           # Cria bancos bitbucket, bamboo e sonarqube
