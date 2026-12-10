@@ -57,14 +57,23 @@ echo "$NEXUS_ADMIN_USER / $BITBUCKET_USER"
 
 > Abriu outro terminal? Rode esse `source` de novo.
 
-**5. Ajuste o `vm.max_map_count`.** O SonarQube usa um Elasticsearch interno que exige pelo menos `262144`; com menos, ele não sobe:
+**5. Confira o `vm.max_map_count`.** O SonarQube usa um Elasticsearch interno que exige pelo menos `262144`; com menos, ele não sobe. Veja o valor atual:
 
 ```bash
 sysctl vm.max_map_count
-sudo sysctl -w vm.max_map_count=262144
 ```
 
-O ajuste vale até o WSL reiniciar. Para deixar fixo, adicione `vm.max_map_count=262144` em `/etc/sysctl.conf`.
+Se já for `262144` ou mais, não mexa: o Ubuntu recente já vem com `1048576`, e ajustar para `262144` só **diminuiria** o valor. Só se for menor, aumente:
+
+```bash
+[ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || sudo sysctl -w vm.max_map_count=262144
+```
+
+O `sysctl -w` vale até o WSL reiniciar. Para deixar fixo, crie um arquivo em `/etc/sysctl.d/` (o `/etc/sysctl.conf` não é lido no boot em versões recentes do Ubuntu):
+
+```bash
+echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-sonarqube.conf
+```
 
 ---
 

@@ -218,7 +218,7 @@ cicd-lab/
 ## Troubleshooting
 
 - **Container reiniciando com Exit Code 137 (OOMKilled)**: aumente `memory` no `.wslconfig` ou reduza `*_JVM_MAX` no `.env` e suba apenas os serviços necessários no momento.
-- **SonarQube falha no boot com erro de Elasticsearch `max virtual memory areas`**: rode `sudo sysctl -w vm.max_map_count=262144` no WSL2.
+- **SonarQube falha no boot com erro de Elasticsearch `max virtual memory areas`**: confira `sysctl vm.max_map_count`; se for menor que `262144`, rode `sudo sysctl -w vm.max_map_count=262144` no WSL2 (para fixar, use um arquivo em `/etc/sysctl.d/`).
 - **`ImagePullBackOff` no k3d ao baixar `localhost:5000/demo-app`**: confirme que `bash scripts/04-configurar-nexus.sh` foi executado (leitura anônima ativa e repo `docker-local` na porta `5000`) e que `cicd-nexus` está na rede `cicd-net`.
 - **Argo CD mostra erro ao clonar Bitbucket**: verifique se o container `cicd-bitbucket` está `healthy`, se a URL interna é `http://bitbucket:7990/scm/demo/demo-app.git` e rode novamente `bash scripts/05-bootstrap-gitops.sh`.
 - **Erro de DNS (`Temporary failure in name resolution`) dentro de containers Docker no WSL2**: quando o WSL2 usa DNS tunneling (`nameserver 10.255.255.254`), containers podem falhar ao resolver `pypi.org` ou `apt`. Configure `"dns": ["1.1.1.1", "8.8.8.8"]` (ou o DNS corporativo) em `/etc/docker/daemon.json` no WSL2 e reinicie o serviço Docker (`sudo service docker restart`).
