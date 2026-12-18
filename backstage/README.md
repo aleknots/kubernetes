@@ -53,7 +53,7 @@ A aplicação **NÃO exige acesso SSH nem a presença de manifestos dentro da VM
 
 ### 1. Automática via GitHub Actions (Recomendado)
 A cada `git push origin main` na pasta `backstage/`, o workflow [`.github/workflows/deploy-backstage.yml`](../.github/workflows/deploy-backstage.yml):
-1. Conecta ao cluster OCI via túnel SSH no Bastion Host (`-L 6443:10.0.2.11:6443`). Cluster: **1 VM ARM** com **kind** (1 control plane + 2 workers) criado pelo repo [aleknots/oci](https://github.com/aleknots/oci); secrets em [README principal](../README.md#cluster-na-oracle-cloud-usado-pelos-deploys-automáticos).
+1. Conecta ao cluster OCI via túnel SSH no Bastion Host (`-L 6443:${K8S_API_IP}:6443`; variable `K8S_API_IP`, padrão `10.10.2.11`). Cluster: **1 VM ARM** com **kind** (1 control plane + 2 workers) criado pelo repo [aleknots/oci](https://github.com/aleknots/oci); secrets em [README principal](../README.md#cluster-na-oracle-cloud-usado-pelos-deploys-automáticos).
 2. Injeta credenciais de Secrets configurados no GitHub.
 3. Aplica todos os manifestos e aguarda a prontidão dos Pods.
 

@@ -28,20 +28,23 @@ jobs:
           version: 'latest'
 
       - name: Configurar Kubeconfig e Ponte SSH via Bastion Host
+        env:
+          # IP da API do cluster (variable; padrão: Ashburn)
+          K8S_API_IP: ${{ vars.K8S_API_IP || '10.10.2.11' }}
         run: |
           mkdir -p ~/.kube ~/.ssh
           echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
           chmod 600 ~/.kube/config
 
           # Redireciona a URL do cluster para o túnel local 127.0.0.1:6443
-          sed -i 's|https://10.0.2.11:6443|https://127.0.0.1:6443|g' ~/.kube/config
+          sed -E -i 's|https://[^/:]+:6443|https://127.0.0.1:6443|g' ~/.kube/config
 
           if [ -n "${{ secrets.BASTION_HOST }}" ] && [ -n "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
             echo "Conectando ponte SSH via Bastion Host OCI..."
             echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
             chmod 600 ~/.ssh/id_rsa
             ssh-keyscan -H ${{ secrets.BASTION_HOST }} >> ~/.ssh/known_hosts
-            ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -f -N -L 6443:10.0.2.11:6443 opc@${{ secrets.BASTION_HOST }}
+            ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -f -N -L "6443:${K8S_API_IP}:6443" opc@${{ secrets.BASTION_HOST }}
           fi
 
       - name: Injetar Credenciais do SMTP Relay no secret.yaml (Se Configuradas)

@@ -30,21 +30,27 @@ Labs práticos de Kubernetes: GitOps com Argo CD, Helm e Kustomize, uma esteira 
 
 | Item | Valor |
 | :--- | :--- |
-| VM | **1 VM ARM** `srv-k8s-01` (`VM.Standard.A1.Flex`, 2 OCPUs / 12 GB), sub-rede privada `10.0.2.11` |
+| Contas | duas contas OCI (GitHub Environments `ashburn` e `madrid` no repo `oci`), cada uma com seu cluster |
+| VM | **1 VM ARM** por conta (`VM.Standard.A1.Flex`, 2 OCPUs / 12 GB): `srv-k8s-iad-01` (Ashburn, `10.10.2.11`) ou `srv-k8s-mad-01` (Madrid, `10.20.2.11`) |
 | Kubernetes | **kind** dentro da VM: `lab-control-plane` + `lab-worker` + `lab-worker2` (containers; workers com label `node-group=apps`) |
-| API | `10.0.2.11:6443`, acessível só pelo Bastion (`srv-bst-01`, IP público) |
+| API | `<IP privado da VM>:6443` (`10.10.2.11` em Ashburn, `10.20.2.11` em Madrid), acessível só pelo Bastion (`srv-bst-iad-01` / `srv-bst-mad-01`, IP público) |
 | Arquitetura | **arm64**: as imagens dos deploys precisam ter variante `linux/arm64` |
 | Volumes `hostPath` | `/var/lib/docker-mailserver` e `/mnt/data` da VM são montados nos workers (sobrevivem à recriação do cluster) |
 
-Os workflows abrem o túnel `ssh -L 6443:10.0.2.11:6443` pelo Bastion e usam estes secrets do repositório:
+Os workflows abrem o túnel `ssh -L 6443:${K8S_API_IP}:6443` pelo Bastion, trocam no kubeconfig qualquer `https://<ip>:6443` por `https://127.0.0.1:6443` e usam esta variable e estes secrets do repositório:
+
+| Variable | Conteúdo |
+| :--- | :--- |
+| `K8S_API_IP` | IP privado da API do cluster alvo. Opcional: sem ela, vale `10.10.2.11` (Ashburn); para Madrid, use `10.20.2.11` |
+
 
 | Secret | Conteúdo |
 | :--- | :--- |
-| `KUBECONFIG` | conteúdo de `~/.kube/config` de `srv-k8s-01` (`ssh -J opc@<IP_DO_BASTION> opc@10.0.2.11 'cat ~/.kube/config'`) |
+| `KUBECONFIG` | conteúdo de `~/.kube/config` da VM do cluster (ex.: Ashburn: `ssh -J opc@<IP_DO_BASTION> opc@10.10.2.11 'cat ~/.kube/config'`) |
 | `BASTION_HOST` | IP público do Bastion (output `bastion_public_ip` da pipeline do repo `oci`) |
 | `SSH_PRIVATE_KEY` | chave privada que forma par com o `SSH_PUBLIC_KEY` do repo `oci` |
 
-> Sempre que a `main-stack` do repo `oci` for recriada, o cluster ganha certificados novos (e o Bastion pode ganhar outro IP): atualize `KUBECONFIG` e `BASTION_HOST`.
+> Sempre que a `main-stack` do repo `oci` for recriada, o cluster ganha certificados novos (e o Bastion pode ganhar outro IP): atualize `KUBECONFIG` e `BASTION_HOST`. Para trocar de conta (Ashburn ↔ Madrid), atualize `KUBECONFIG`, `BASTION_HOST` e `K8S_API_IP` juntos.
 
 ## Início rápido (gitops-lab)
 
